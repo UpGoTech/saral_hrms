@@ -44,16 +44,24 @@ def _guard_shadow_fields():
 
 
 def _check_total_vs_base(doc):
-	total = sum(flt(doc.get(f)) for f in AMOUNT_FIELDS)
+	# the same head must not be filled in both regimes
+	for monthly, daily in (("custom_basic", "custom_basic_rate"),
+	                       ("custom_da", "custom_da_rate")):
+		if flt(doc.get(monthly)) and flt(doc.get(daily)):
+			frappe.throw(
+				_("{0} and {1} are both filled in. A head is either a monthly amount "
+				  "or a daily rate on one assignment, not both.").format(
+					frappe.bold(monthly), frappe.bold(daily)),
+				title=_("Mixed pay regime"),
+			)
+
 	rates = sum(flt(doc.get(f)) for f in RATE_FIELDS)
+	if rates:
+		# daily-rated: the monthly gross depends on days paid, so base cannot be
+		# compared against the component total here
+		return
 
-	if total and rates:
-		frappe.throw(
-			_("This assignment has both monthly amounts ({0}) and daily rates ({1}). "
-			  "Use one regime per assignment.").format(frappe.bold(total), frappe.bold(rates)),
-			title=_("Mixed pay regime"),
-		)
-
+	total = sum(flt(doc.get(f)) for f in AMOUNT_FIELDS)
 	base = flt(doc.base)
 	if base and total and abs(total - base) > 1:
 		frappe.msgprint(
