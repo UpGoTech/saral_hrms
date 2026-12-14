@@ -1,7 +1,7 @@
 [project]
-name = "salary_assignment_components"
+name = "saral_hrms"
 authors = [{ name = "UpGo Technologies", email = "info@upgo.co" }]
-description = "Per-employee salary component amounts carried on the Salary Structure Assignment"
+description = "Saral HRMS customisations: per-employee salary component amounts on the Salary Structure Assignment"
 requires-python = ">=3.10"
 readme = "README.md"
 dynamic = ["version"]

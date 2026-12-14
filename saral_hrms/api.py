@@ -6,7 +6,7 @@ import frappe
 from frappe import _
 from frappe.utils import flt
 
-from salary_assignment_components.install import COMPONENTS
+from saral_hrms.install import COMPONENTS
 
 COMPONENT_NAME = {c[0]: c[2] for c in COMPONENTS}
 

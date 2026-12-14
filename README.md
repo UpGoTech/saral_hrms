@@ -1,4 +1,4 @@
-# Salary Assignment Components
+# Saral HRMS — salary components on the assignment
 
 Carry the per-employee **amount of every salary head on the Salary Structure
 Assignment**, so two Salary Structures (Staff, Worker) are enough for a whole
@@ -57,10 +57,18 @@ detects this and refuses to save the assignment.
 ## Install
 
 ```bash
-bench get-app /path/to/salary_assignment_components     # or: bench get-app <git-url>
-bench --site <site> install-app salary_assignment_components
+# the app name is saral_hrms (underscore); the repository is saral-hrms (hyphen).
+# clone with an explicit target so the folder matches the app name
+cd ~/frappe-bench/apps
+git clone https://github.com/UpGoTech/saral-hrms saral_hrms
+
+cd ~/frappe-bench
+bench --site <site> install-app saral_hrms
 bench --site <site> clear-cache
 ```
+
+`bench install-app saral-hrms` (with a hyphen) does not work: an app name is a
+Python package name, and hyphens are not valid in Python identifiers.
 
 Re-running the install is safe: fields and components are created only if missing.
 
@@ -68,11 +76,11 @@ Re-running the install is safe: fields and components are created only if missin
 
 ```python
 # 1. build the two structures for a company
-frappe.call("salary_assignment_components.api.create_default_structures",
+frappe.call("saral_hrms.api.create_default_structures",
             company="Your Company")
 
 # 2. load assignments in bulk (values land on the assignment, not the structure)
-frappe.call("salary_assignment_components.api.bulk_set_components", rows=[
+frappe.call("saral_hrms.api.bulk_set_components", rows=[
     {"employee": "HR-EMP-00001", "from_date": "2026-12-01",
      "salary_structure": "Staff - Monthly", "base": 21500,
      "components": {"custom_basic": 13000, "custom_da": 1000,
@@ -80,7 +88,7 @@ frappe.call("salary_assignment_components.api.bulk_set_components", rows=[
 ])
 
 # 3. sanity check the install
-frappe.call("salary_assignment_components.validators.check_setup")
+frappe.call("saral_hrms.validators.check_setup")
 ```
 
 ## Daily-rated workers

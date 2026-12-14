@@ -1,5 +1,5 @@
-app_name = "salary_assignment_components"
-app_title = "Salary Assignment Components"
+app_name = "saral_hrms"
+app_title = "Saral HRMS"
 app_publisher = "UpGo Technologies"
 app_description = "Per-employee salary component amounts carried on the Salary Structure Assignment"
 app_email = "info@upgo.co"
@@ -14,15 +14,15 @@ app_license = "MIT"
 
 doc_events = {
 	"Salary Structure Assignment": {
-		"validate": "salary_assignment_components.validators.validate_assignment",
+		"validate": "saral_hrms.validators.validate_assignment",
 	},
 	"Salary Slip": {
-		"validate": "salary_assignment_components.validators.guard_salary_slip",
+		"validate": "saral_hrms.validators.guard_salary_slip",
 	},
 }
 
-after_install = "salary_assignment_components.install.after_install"
-before_uninstall = "salary_assignment_components.install.before_uninstall"
+after_install = "saral_hrms.install.after_install"
+before_uninstall = "saral_hrms.install.before_uninstall"
 
 fixtures = []
 

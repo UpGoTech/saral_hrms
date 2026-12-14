@@ -65,7 +65,7 @@ def after_install():
 	create_fields()
 	create_components()
 	frappe.db.commit()
-	print("salary_assignment_components: fields and components ready")
+	print("saral_hrms: fields and components ready")
 
 
 def create_fields():
@@ -107,6 +107,6 @@ def before_uninstall():
 	frappe.msgprint(
 		"The 20 Currency fields on Salary Structure Assignment are left in place because they "
 		"carry live salary amounts. Remove them manually if you really want them gone.",
-		title="Salary Assignment Components",
+		title="Saral HRMS",
 		indicator="orange",
 	)

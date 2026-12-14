@@ -9,7 +9,7 @@ import frappe
 from frappe import _
 from frappe.utils import flt
 
-from salary_assignment_components.install import COMPONENTS, FIELD_NAMES
+from saral_hrms.install import COMPONENTS, FIELD_NAMES
 
 AMOUNT_FIELDS = [f for f in FIELD_NAMES if not f.endswith("_rate")]
 RATE_FIELDS = [f for f in FIELD_NAMES if f.endswith("_rate")]
