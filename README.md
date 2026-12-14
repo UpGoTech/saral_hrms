@@ -57,18 +57,15 @@ detects this and refuses to save the assignment.
 ## Install
 
 ```bash
-# the app name is saral_hrms (underscore); the repository is saral-hrms (hyphen).
-# clone with an explicit target so the folder matches the app name
-cd ~/frappe-bench/apps
-git clone https://github.com/UpGoTech/saral-hrms saral_hrms
-
 cd ~/frappe-bench
+bench get-app https://github.com/UpGoTech/saral_hrms
 bench --site <site> install-app saral_hrms
 bench --site <site> clear-cache
 ```
 
-`bench install-app saral-hrms` (with a hyphen) does not work: an app name is a
-Python package name, and hyphens are not valid in Python identifiers.
+Repository and app are both `saral_hrms`, so `get-app` works with no extra
+arguments. An app name is a Python package name — a hyphen (`saral-hrms`) is not
+a valid identifier, so the underscore is required.
 
 Re-running the install is safe: fields and components are created only if missing.
 
