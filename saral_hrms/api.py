@@ -49,6 +49,17 @@ DEDUCTIONS = [
 	("Income Tax", "custom_it"),
 ]
 
+# employer side — carried on the slip's employer_contributions table, never in net pay
+EMPLOYER = [
+	("Employer PF", "custom_er_pf"),
+	("Employer EPS", "custom_er_eps"),
+	("Employer EDLI", "custom_er_edli"),
+	("Employer PF Admin", "custom_er_admin"),
+	("Employer ESIC", "custom_er_esi"),
+	("Employer Gratuity", "custom_er_gratuity"),
+	("Employer Bonus", "custom_er_bonus"),
+]
+
 
 def _row(component, fieldname, daily=False):
 	return {
@@ -90,6 +101,7 @@ def create_default_structures(company, staff_name="Staff - Monthly", worker_name
 			"is_default": "No",
 			"earnings": earnings,
 			"deductions": deductions,
+			"employer_contributions": [_row(c, f) for c, f in EMPLOYER],
 		})
 		if _needs_explicit_name("Salary Structure"):
 			doc.name = name
@@ -116,6 +128,7 @@ def rebuild_structure(structure, company, worker=False):
 		"payroll_frequency": "Monthly", "is_active": "Yes", "is_default": "No",
 		"earnings": plans[bool(worker)],
 		"deductions": [_row(c, f) for c, f in DEDUCTIONS],
+		"employer_contributions": [_row(c, f) for c, f in EMPLOYER],
 	})
 	if _needs_explicit_name("Salary Structure"):
 		doc.name = structure

@@ -6,10 +6,12 @@ app_email = "info@upgo.co"
 app_license = "MIT"
 
 # ---------------------------------------------------------------------------
-# Server side only. No desk JS, no overrides of payroll internals.
 # The amounts are resolved by Frappe's own formula engine: a custom field on
 # Salary Structure Assignment is visible inside a Salary Structure formula by
 # its bare name (e.g. Basic = custom_basic).
+#
+# The form shows three grids (Earnings / Deductions / Employer Share); the
+# validate hook mirrors the rows into those flat fields.
 # ---------------------------------------------------------------------------
 
 doc_events = {
@@ -18,7 +20,13 @@ doc_events = {
 	},
 	"Salary Slip": {
 		"validate": "saral_hrms.validators.guard_salary_slip",
+		"before_save": "saral_hrms.validators.build_employer_contributions",
 	},
+}
+
+# picking a Salary Structure fills the grids with that structure's components
+doctype_js = {
+	"Salary Structure Assignment": "public/js/salary_structure_assignment.js",
 }
 
 after_install = "saral_hrms.install.after_install"

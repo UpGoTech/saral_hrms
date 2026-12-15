@@ -1,28 +1,94 @@
-"""Guards around the assignment-driven component amounts.
+"""Guards and grid sync around the assignment-driven component amounts.
 
 Nothing here computes pay. Frappe's formula engine does that: a Currency field on
 Salary Structure Assignment resolves inside a Salary Structure formula by its bare
-name. These hooks only stop the three ways that setup can go wrong silently.
+name. These hooks keep the three grids the user edits and those flat fields in step,
+and stop the ways the setup can go wrong silently.
 """
 
 import frappe
 from frappe import _
 from frappe.utils import flt
 
-from saral_hrms.install import COMPONENTS, FIELD_NAMES
+from saral_hrms.install import COMPONENTS, COMPONENT_FIELD, EARN, DED, ER, FIELDS, FIELD_NAMES
 
 AMOUNT_FIELDS = [f for f in FIELD_NAMES if not f.endswith("_rate")]
 RATE_FIELDS = [f for f in FIELD_NAMES if f.endswith("_rate")]
 
+CHILD = {"custom_earnings": EARN, "custom_deductions": DED, "custom_employer_share": ER}
+SOURCE = {"custom_earnings": "earnings", "custom_deductions": "deductions",
+          "custom_employer_share": "employer_contributions"}
+
 
 def validate_assignment(doc, method=None):
 	"""1. same-named field elsewhere shadows the assignment
-	2. component total disagrees with base
-	3. values typed into the daily-rate fields of a monthly assignment (or vice versa)
+	2. grid rows and flat fields must agree
+	3. component total disagrees with base
+	4. values typed into the daily-rate fields of a monthly assignment (or vice versa)
 	"""
 	_guard_shadow_fields()
+	sync_grids(doc)
 	_check_total_vs_base(doc)
 
+
+# ---------------------------------------------------------------- grid <-> fields
+
+def sync_grids(doc):
+	"""The grids are what the user edits; the flat fields are what formulas read."""
+	rows = (doc.get("custom_earnings") or []) + (doc.get("custom_deductions") or []) \
+	       + (doc.get("custom_employer_share") or [])
+
+	if not rows:
+		# no grids (a script or the REST API wrote the flat fields directly):
+		# build the grids from the structure so the form shows them
+		populate_from_fields(doc)
+		return
+
+	filled = set()
+	for row in rows:
+		fieldname = COMPONENT_FIELD.get(row.get("salary_component"))
+		if fieldname:
+			doc.set(fieldname, flt(row.get("amount")))
+			filled.add(fieldname)
+
+	for fieldname in set(COMPONENT_FIELD.values()) - filled:
+		doc.set(fieldname, 0)
+
+	recalc_percent(doc)
+
+
+def populate_from_fields(doc):
+	if not doc.get("salary_structure"):
+		return
+	try:
+		structure = frappe.get_doc("Salary Structure", doc.salary_structure)
+	except frappe.DoesNotExistError:
+		return
+
+	for table, source in SOURCE.items():
+		rows = []
+		for src in structure.get(source) or []:
+			fieldname = COMPONENT_FIELD.get(src.salary_component)
+			rows.append({
+				"doctype": CHILD[table],
+				"salary_component": src.salary_component,
+				"amount": flt(doc.get(fieldname)) if fieldname else 0,
+			})
+		doc.set(table, rows)
+
+	recalc_percent(doc)
+
+
+def recalc_percent(doc):
+	total = sum(flt(r.get("amount")) for r in (doc.get("custom_earnings") or [])
+	            if not r.get("do_not_include_in_total"))
+
+	for table in CHILD:
+		for row in doc.get(table) or []:
+			row.percent_of_total = round(flt(row.get("amount")) / total * 100, 4) if total else 0
+
+
+# ---------------------------------------------------------------- guards
 
 def _guard_shadow_fields():
 	"""A Currency field with the same fieldname on Employee or Salary Slip is merged
@@ -76,14 +142,14 @@ def _check_total_vs_base(doc):
 
 def guard_salary_slip(doc, method=None):
 	"""If a structure is driven by assignment fields but the assignment carries no
-	values, Fail loudly instead of paying zero."""
+	values, fail loudly instead of paying zero."""
 	if not doc.get("salary_structure") or doc.docstatus == 2:
 		return
 
 	uses_custom = frappe.db.sql(
 		"""select 1 from `tabSalary Detail`
 		   where parent = %s and parenttype = 'Salary Structure'
-		     and (formula like '%%custom\\_%%' or formula like '%%custom%%') limit 1""",
+		     and formula like '%%custom%%' limit 1""",
 		(doc.salary_structure,),
 	)
 	if not uses_custom:
@@ -107,21 +173,69 @@ def guard_salary_slip(doc, method=None):
 		)
 
 
+EMPLOYER_ROWS = [
+	("Employer PF", "custom_er_pf"),
+	("Employer EPS", "custom_er_eps"),
+	("Employer EDLI", "custom_er_edli"),
+	("Employer PF Admin", "custom_er_admin"),
+	("Employer ESIC", "custom_er_esi"),
+	("Employer Gratuity", "custom_er_gratuity"),
+	("Employer Bonus", "custom_er_bonus"),
+]
+
+
+def build_employer_contributions(doc, method=None):
+	"""Carry the assignment's Employer Share onto the slip.
+
+	A Salary Structure cannot be cancelled once an assignment links to it, so the
+	employer rows cannot be added to a structure that is already in use. They are
+	read straight from the assignment instead.
+	"""
+	assignment = doc.get("salary_structure_assignment")
+	if not assignment:
+		return
+
+	fields = [fieldname for _comp, fieldname in EMPLOYER_ROWS]
+	values = frappe.db.get_value("Salary Structure Assignment", assignment, fields,
+	                             as_dict=True) or {}
+
+	rows = []
+	for component, fieldname in EMPLOYER_ROWS:
+		amount = flt(values.get(fieldname))
+		if not amount:
+			continue
+		rows.append({
+			"doctype": "Salary Detail",
+			"salary_component": component,
+			"amount": amount,
+			"abbr": frappe.db.get_value("Salary Component", component, "salary_component_abbr"),
+			"depends_on_payment_days": 0,
+		})
+
+	if rows:
+		doc.set("employer_contributions", rows)
+
+
 @frappe.whitelist()
 def check_setup():
 	"""Admins: verify the installation is consistent."""
 	frappe.only_for(("System Manager", "HR Manager"))
-	missing = [c[0] for c in COMPONENTS
+	missing = [f for f, _label in FIELDS
 	           if not frappe.db.exists("Custom Field",
-	                                   {"dt": "Salary Structure Assignment", "fieldname": c[0]})]
+	                                   {"dt": "Salary Structure Assignment", "fieldname": f})]
+	missing_grids = [g[0] for g in (("Salary Assignment Earning",), ("Salary Assignment Deduction",),
+	                                ("Salary Assignment Employer",))
+	                 if not frappe.db.exists("DocType", g[0])]
 	clashes = frappe.get_all("Custom Field",
 	                         filters={"dt": ("in", ["Employee", "Salary Slip"]),
 	                                  "fieldname": ("in", FIELD_NAMES)},
 	                         fields=["dt", "fieldname"])
-	missing_components = [c[2] for c in COMPONENTS if not frappe.db.exists("Salary Component", c[2])]
+	missing_components = [c[0] for c in COMPONENTS
+	                      if not frappe.db.exists("Salary Component", c[0])]
 	return {
 		"missing_fields": missing,
+		"missing_grids": missing_grids,
 		"shadow_fields": [f"{c.dt}.{c.fieldname}" for c in clashes],
 		"missing_components": missing_components,
-		"ok": not (missing or clashes or missing_components),
+		"ok": not (missing or missing_grids or clashes or missing_components),
 	}
