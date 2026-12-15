@@ -44,17 +44,43 @@ def sync_grids(doc):
 		populate_from_fields(doc)
 		return
 
-	filled = set()
+	filled, cache = set(), {}
 	for row in rows:
-		fieldname = COMPONENT_FIELD.get(row.get("salary_component"))
+		component = row.get("salary_component")
+		if not component:
+			continue
+		fieldname = COMPONENT_FIELD.get(component)
 		if fieldname:
 			doc.set(fieldname, flt(row.get("amount")))
 			filled.add(fieldname)
+		if not row.get("abbr"):
+			meta = _meta(component, cache)
+			row.abbr = meta.get("salary_component_abbr")
+			row.depends_on_payment_days = flt(meta.get("depends_on_payment_days"))
 
 	for fieldname in set(COMPONENT_FIELD.values()) - filled:
 		doc.set(fieldname, 0)
 
 	recalc_percent(doc)
+
+
+def _meta(component, cache):
+	if component not in cache:
+		cache[component] = frappe.db.get_value(
+			"Salary Component", component,
+			["salary_component_abbr", "depends_on_payment_days"], as_dict=True) or {}
+	return cache[component]
+
+
+def _grid_row(doctype, component, amount, cache):
+	meta = _meta(component, cache)
+	return {
+		"doctype": doctype,
+		"salary_component": component,
+		"amount": flt(amount),
+		"abbr": meta.get("salary_component_abbr"),
+		"depends_on_payment_days": flt(meta.get("depends_on_payment_days")),
+	}
 
 
 def populate_from_fields(doc):
@@ -65,15 +91,20 @@ def populate_from_fields(doc):
 	except frappe.DoesNotExistError:
 		return
 
+	cache = {}
 	for table, source in SOURCE.items():
+		if source == "employer_contributions":
+			# a structure in use cannot be edited, so its employer rows are
+			# usually empty; the seven statutory heads come from the app
+			components = [component for component, _f in EMPLOYER_ROWS]
+		else:
+			components = [src.salary_component for src in structure.get(source) or []]
+
 		rows = []
-		for src in structure.get(source) or []:
-			fieldname = COMPONENT_FIELD.get(src.salary_component)
-			rows.append({
-				"doctype": CHILD[table],
-				"salary_component": src.salary_component,
-				"amount": flt(doc.get(fieldname)) if fieldname else 0,
-			})
+		for component in components:
+			fieldname = COMPONENT_FIELD.get(component)
+			rows.append(_grid_row(CHILD[table], component,
+			                      doc.get(fieldname) if fieldname else 0, cache))
 		doc.set(table, rows)
 
 	recalc_percent(doc)
@@ -155,7 +186,7 @@ def guard_salary_slip(doc, method=None):
 	if not uses_custom:
 		return
 
-	assignment = doc.get("salary_structure_assignment")
+	assignment = _assignment_for(doc)
 	if not assignment:
 		return
 
@@ -184,6 +215,20 @@ EMPLOYER_ROWS = [
 ]
 
 
+def _assignment_for(doc):
+	"""Salary Slip has no salary_structure_assignment field — resolve it by date."""
+	name = doc.get("salary_structure_assignment")
+	if name:
+		return name
+	if not doc.get("employee") or not doc.get("start_date"):
+		return None
+	return frappe.db.get_value(
+		"Salary Structure Assignment",
+		{"employee": doc.employee, "docstatus": 1, "from_date": ("<=", doc.start_date)},
+		"name", order_by="from_date desc",
+	)
+
+
 def build_employer_contributions(doc, method=None):
 	"""Carry the assignment's Employer Share onto the slip.
 
@@ -191,7 +236,7 @@ def build_employer_contributions(doc, method=None):
 	employer rows cannot be added to a structure that is already in use. They are
 	read straight from the assignment instead.
 	"""
-	assignment = doc.get("salary_structure_assignment")
+	assignment = _assignment_for(doc)
 	if not assignment:
 		return
 
