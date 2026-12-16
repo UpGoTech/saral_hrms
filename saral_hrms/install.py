@@ -18,6 +18,7 @@ the formula result is prorated a second time.
 
 import frappe
 from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
+from frappe.utils import cint
 
 EARN = "Salary Assignment Earning"
 DED = "Salary Assignment Deduction"
@@ -139,19 +140,18 @@ GRIDS = [
 def grid_fields(percent_label="% of Total"):
 	return [
 		{"fieldname": "salary_component", "label": "Component", "fieldtype": "Link",
-		 "options": "Salary Component", "reqd": 1, "in_list_view": 1, "columns": 3},
+		 "options": "Salary Component", "reqd": 1, "in_list_view": 1, "columns": 4},
 		{"fieldname": "abbr", "label": "Abbr", "fieldtype": "Data", "read_only": 1,
-		 "in_list_view": 1, "columns": 1,
 		 "fetch_from": "salary_component.salary_component_abbr"},
 		{"fieldname": "amount", "label": "Amount", "fieldtype": "Currency",
-		 "in_list_view": 1, "columns": 2},
+		 "in_list_view": 1, "columns": 3},
 		{"fieldname": "percent_of_total", "label": percent_label, "fieldtype": "Percent",
-		 "read_only": 1, "in_list_view": 1, "columns": 1},
+		 "read_only": 1, "in_list_view": 1, "columns": 3},
 		{"fieldname": "depends_on_payment_days", "label": "Depends on payment days",
-		 "fieldtype": "Check", "read_only": 1, "in_list_view": 1, "columns": 1,
+		 "fieldtype": "Check", "read_only": 1,
 		 "fetch_from": "salary_component.depends_on_payment_days"},
 		{"fieldname": "do_not_include_in_total", "label": "Do not include in total",
-		 "fieldtype": "Check", "in_list_view": 1, "columns": 1},
+		 "fieldtype": "Check"},
 	]
 
 
@@ -174,29 +174,66 @@ def create_grid_doctypes():
 		}).insert(ignore_permissions=True)
 
 
+def sync_grid_columns():
+	"""Keep an existing grid to the three columns the form has room for:
+	Component · Amount · % of Total. Everything else stays on the row as data."""
+	for name, _label, percent_label in GRIDS:
+		if not frappe.db.exists("DocType", name):
+			continue
+		wanted = {f["fieldname"]: f for f in grid_fields(percent_label)}
+		doc = frappe.get_doc("DocType", name)
+		changed = False
+		for df in doc.fields:
+			spec = wanted.get(df.fieldname)
+			if not spec:
+				continue
+			in_list_view = cint(spec.get("in_list_view", 0))
+			columns = cint(spec.get("columns", 0))
+			if cint(df.in_list_view) != in_list_view or cint(df.columns) != columns:
+				df.in_list_view = in_list_view
+				df.columns = columns
+				changed = True
+		if changed:
+			doc.save(ignore_permissions=True)
+			frappe.clear_cache(doctype=name)
+
+
 # ---------------------------------------------------------------- custom fields
 
-def field_defs():
-	fields, after = [], "base"
+# The form layout. One segment — "Earning and Deduction" — holds both grids side
+# by side (a Column Break splits the section), each followed by an HTML field that
+# the desk script fills with the running total. A grid in two columns has no room
+# for Abbr / Depends on payment days / Do not include in total, so those stay on
+# the row as data (see grid_fields) and only three columns are listed.
+LAYOUT_FIELDS = [
+	{"fieldname": "custom_earnings_section", "label": "Earning and Deduction",
+	 "fieldtype": "Section Break", "insert_after": "base"},
+	{"fieldname": "custom_earnings", "label": "Earnings", "fieldtype": "Table",
+	 "options": EARN, "insert_after": "custom_earnings_section"},
+	{"fieldname": "custom_earnings_total", "fieldtype": "HTML",
+	 "insert_after": "custom_earnings"},
+	{"fieldname": "custom_ed_column", "fieldtype": "Column Break",
+	 "insert_after": "custom_earnings_total"},
+	{"fieldname": "custom_deductions", "label": "Deductions (Employee Share)",
+	 "fieldtype": "Table", "options": DED, "insert_after": "custom_ed_column"},
+	{"fieldname": "custom_deductions_total", "fieldtype": "HTML",
+	 "insert_after": "custom_deductions"},
+	{"fieldname": "custom_employer_section", "label": "Employer Share",
+	 "fieldtype": "Section Break", "insert_after": "custom_deductions_total",
+	 "collapsible": 1,
+	 "description": "Employer statutory contributions — EPF, EPS, EDLI, admin charges, "
+	                "Employer ESIC, gratuity, bonus. These do not affect net pay."},
+	{"fieldname": "custom_employer_share", "label": "Employer Share",
+	 "fieldtype": "Table", "options": ER, "insert_after": "custom_employer_section"},
+]
 
-	# the three grids first, so a clerk sees the salary sheet before anything else
-	fields += [
-		{"fieldname": "custom_earnings_section", "label": "Earnings",
-		 "fieldtype": "Section Break", "insert_after": after},
-		{"fieldname": "custom_earnings", "label": "Earnings", "fieldtype": "Table",
-		 "options": EARN, "insert_after": "custom_earnings_section"},
-		{"fieldname": "custom_deductions_section", "label": "Deductions (Employee Share)",
-		 "fieldtype": "Section Break", "insert_after": "custom_earnings"},
-		{"fieldname": "custom_deductions", "label": "Deductions (Employee Share)",
-		 "fieldtype": "Table", "options": DED, "insert_after": "custom_deductions_section"},
-		{"fieldname": "custom_employer_section", "label": "Employer Share",
-		 "fieldtype": "Section Break", "insert_after": "custom_deductions", "collapsible": 1,
-		 "description": "Employer statutory contributions — EPF, EPS, EDLI, admin charges, "
-		                "Employer ESIC, gratuity, bonus. These do not affect net pay."},
-		{"fieldname": "custom_employer_share", "label": "Employer Share",
-		 "fieldtype": "Table", "options": ER, "insert_after": "custom_employer_section"},
-	]
-	after = "custom_employer_share"
+# sections that the first layout replaced; a patch removes them from live sites
+OBSOLETE_FIELDS = ["custom_deductions_section"]
+
+
+def field_defs():
+	fields = [dict(f) for f in LAYOUT_FIELDS]
+	after = fields[-1]["fieldname"]
 
 	# flat mirrors, hidden: the grids are the only place a user edits
 	for fieldname, label in FIELDS:
@@ -210,9 +247,22 @@ def field_defs():
 	return {"Salary Structure Assignment": fields}
 
 
+def apply_field_order():
+	"""Custom Fields are appended to the form in `idx` order, not by `insert_after`
+	(that only sets idx at creation time), so renumber the whole block explicitly."""
+	order = [f["fieldname"] for f in LAYOUT_FIELDS] + FIELD_NAMES
+	for idx, fieldname in enumerate(order, start=1):
+		name = f"Salary Structure Assignment-{fieldname}"
+		if frappe.db.exists("Custom Field", name):
+			frappe.db.set_value("Custom Field", name, "idx", idx, update_modified=False)
+	frappe.clear_cache(doctype="Salary Structure Assignment")
+
+
 def after_install():
 	create_grid_doctypes()
+	sync_grid_columns()
 	create_fields()
+	apply_field_order()
 	create_components()
 	frappe.db.commit()
 	print("saral_hrms: grids, fields and components ready")
