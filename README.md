@@ -88,6 +88,23 @@ frappe.call("saral_hrms.api.bulk_set_components", rows=[
 frappe.call("saral_hrms.validators.check_setup")
 ```
 
+## Form layout
+
+One segment, **Earning and Deduction**, holds both grids side by side: a Column
+Break splits the section, so Earnings sits left and Deductions (Employee Share)
+right, each followed by a running total that the desk script keeps in step with
+the rows. A grid that is half a form wide only has room for three columns —
+Component, Amount, % of Total — so `abbr`, `depends_on_payment_days` and
+`do_not_include_in_total` stay on the row as data without a visible column.
+Employer Share keeps its own full-width section below.
+
+New sites get this from `install.py`. An existing site is migrated by
+`saral_hrms.patches.v0_2_earning_deduction_layout`, which relabels the section,
+deletes the old separate Deductions section, trims the child doctypes to the
+three list columns and renumbers the Custom Field `idx` values (Frappe renders
+custom fields in `idx` order — `insert_after` only sets `idx` when a field is
+first created).
+
 ## Daily-rated workers
 
 `Basic - Daily` and `DA - Daily` use `custom_basic_rate * payment_days`, with
