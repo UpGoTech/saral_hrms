@@ -101,10 +101,14 @@ one place only, so showing it twice needs two fields. `validate_employee` copies
 value into the mirror on every save (and accepts an import that fills only the
 mirror), while `public/js/employee.js` keeps it in step as the user types.
 
-The Employee **Profile** tab is not part of this app: it is a Vue island
-(`hrms.page.employee-profile`) whose personal card lists date of birth, gender,
-blood group and marital status in a fixed array in the HRMS source. Showing extra
-fields there needs a change to HRMS itself, not to this app.
+The Employee **Profile** tab is an HRMS Vue island (`hrms.page.employee-profile`)
+whose "Personal details" card prints a fixed row list in the HRMS source — date of
+birth, gender, blood group, marital status. To show Aadhar there without forking
+HRMS, `public/js/employee.js` clones the "Marital status" row, relabels it, swaps
+the icon for `lucide-id-card` and re-inserts it on every re-render (MutationObserver).
+It is display only: the value comes from the Employee record, nothing is stored
+twice, and if HRMS changes that card's markup the row stops appearing rather than
+breaking the page.
 
 ## Form layout
 
