@@ -106,6 +106,10 @@ whose "Personal details" card prints a fixed row list in the HRMS source — dat
 birth, gender, blood group, marital status. To show Aadhar there without forking
 HRMS, `public/js/employee.js` clones the "Marital status" row, relabels it, swaps
 the icon for `lucide-id-card` and re-inserts it on every re-render (MutationObserver).
+Desk mounts islands inside a shadow root (`div.frappe-island` + `attachShadow`), so
+the script walks into every shadow root under the field wrapper before looking for
+the row; a plain `querySelector` from the form sees nothing there.
+
 It is display only: the value comes from the Employee record, nothing is stored
 twice, and if HRMS changes that card's markup the row stops appearing rather than
 breaking the page.
