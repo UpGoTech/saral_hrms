@@ -5,3 +5,4 @@ saral_hrms.patches.v0_2_earning_deduction_layout
 saral_hrms.patches.v0_3_employee_aadhar_number
 saral_hrms.patches.v0_4_employee_aadhar_personal
 saral_hrms.patches.v0_5_aadhar_grouped_format
+saral_hrms.patches.v0_6_salary_component_seed

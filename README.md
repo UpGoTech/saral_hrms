@@ -54,6 +54,48 @@ detects this and refuses to save the assignment.
 - Guard on the slip: if a structure is driven by these fields but the assignment
   is empty, the slip fails loudly instead of paying zero.
 
+## Adding a salary component
+
+One file drives it: `saral_hrms/data/salary_components.json`. Append an object —
+no Python change:
+
+```json
+{
+  "salary_component": "Shift Allowance",
+  "salary_component_abbr": "SHIFT",
+  "type": "Earning",
+  "depends_on_payment_days": 0,
+  "is_tax_applicable": 1,
+  "fieldname": "custom_shift",
+  "label": "Shift Allowance"
+}
+```
+
+`fieldname` / `label` are optional and only for a head that needs **its own
+amount per employee**: they create the Currency field on Salary Structure
+Assignment that the formula reads. A head whose amount is derived from other
+heads (bonus %, gratuity) leaves them out — its formula references the fields
+that already exist.
+
+**The file is a registry, not a to-do list.** Every entry defines a head and,
+optionally, the field it mirrors into; `"seed": true` is what asks for the
+component to be *created* on a new company. Entries without the key default to
+true, so appending an object is enough. The 34 heads that came from the BSIL
+migration ship with `"seed": false` — they are known to the app (mapping,
+validation, form layout) but are never created on a new company's behalf.
+
+Creation is skipped when a Salary Component of that name already exists, the same
+shape HRMS uses in `make_salary_components()`. It runs on install, on every
+company creation or save, and once on an existing site through
+`patches/v0_6_salary_component_seed` (which `bench migrate` applies).
+
+`depends_on_payment_days` must be `0` for a head whose formula already multiplies
+by `payment_days`, else the day count is applied twice. It is fetched from the
+component into every structure row, so it cannot be fixed per row.
+
+Do not use `fixtures = ["Salary Component"]`: it would re-import all components
+on every migrate and overwrite flags someone changed on the site.
+
 ## Install
 
 ```bash

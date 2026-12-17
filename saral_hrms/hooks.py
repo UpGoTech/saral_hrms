@@ -25,6 +25,12 @@ doc_events = {
 	"Employee": {
 		"validate": "saral_hrms.validators.validate_employee",
 	},
+	# seed the app's salary components for a new company, skipping the ones that
+	# already exist — the same shape HRMS uses for its own components
+	"Company": {
+		"after_insert": "saral_hrms.install.make_components_for_company",
+		"on_update": "saral_hrms.install.make_components_for_company",
+	},
 }
 
 # picking a Salary Structure fills the grids with that structure's components
