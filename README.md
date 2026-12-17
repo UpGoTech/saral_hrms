@@ -88,6 +88,18 @@ frappe.call("saral_hrms.api.bulk_set_components", rows=[
 frappe.call("saral_hrms.validators.check_setup")
 ```
 
+## Employee fields
+
+`custom_aadhar_number` ("Aadhar Number") is added to **Employee** with
+`insert_after = status`, so it renders in the right-hand column of the Details tab
+directly under Status. It is a plain Data field; `validate_employee` strips spaces
+and dashes and refuses anything that is not 12 digits.
+
+The Employee **Profile** tab is not part of this app: it is a Vue island
+(`hrms.page.employee-profile`) whose personal card lists date of birth, gender,
+blood group and marital status in a fixed array in the HRMS source. Showing extra
+fields there needs a change to HRMS itself, not to this app.
+
 ## Form layout
 
 One segment, **Earning and Deduction**, holds both grids side by side: a Column

@@ -198,6 +198,28 @@ def sync_grid_columns():
 			frappe.clear_cache(doctype=name)
 
 
+# ---------------------------------------------------------------- Employee fields
+
+# One field on Employee, placed right below the Status field in the Details tab
+# (column_break1 holds date_of_joining, image, status).
+EMPLOYEE_FIELDS = [
+	{
+		"fieldname": "custom_aadhar_number",
+		"label": "Aadhar Number",
+		"fieldtype": "Data",
+		"insert_after": "status",
+		"in_standard_filter": 0,
+		"search_index": 1,
+		"description": "12-digit Aadhaar number (UIDAI). Spaces and dashes are stripped on save.",
+	},
+]
+
+
+def create_employee_fields():
+	"""Add the Employee-level fields this app owns (idempotent)."""
+	create_custom_fields({"Employee": [dict(f) for f in EMPLOYEE_FIELDS]}, ignore_validate=True)
+
+
 # ---------------------------------------------------------------- custom fields
 
 # The form layout. One segment — "Earning and Deduction" — holds both grids side
@@ -263,6 +285,7 @@ def after_install():
 	sync_grid_columns()
 	create_fields()
 	apply_field_order()
+	create_employee_fields()
 	create_components()
 	frappe.db.commit()
 	print("saral_hrms: grids, fields and components ready")

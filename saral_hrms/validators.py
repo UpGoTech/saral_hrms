@@ -6,6 +6,8 @@ name. These hooks keep the three grids the user edits and those flat fields in s
 and stop the ways the setup can go wrong silently.
 """
 
+import re
+
 import frappe
 from frappe import _
 from frappe.utils import flt
@@ -259,6 +261,24 @@ def build_employer_contributions(doc, method=None):
 
 	if rows:
 		doc.set("employer_contributions", rows)
+
+
+def validate_employee(doc, method=None):
+	"""Keep Aadhar Number to 12 digits: strip the spaces and dashes people type,
+	refuse anything else so the field cannot quietly hold a partial number."""
+	number = (doc.get("custom_aadhar_number") or "").strip()
+	if not number:
+		doc.custom_aadhar_number = ""
+		return
+
+	digits = re.sub(r"[\s\-]", "", number)
+	if not (digits.isdigit() and len(digits) == 12):
+		frappe.throw(
+			_("Aadhar Number must be 12 digits. {0} is not.").format(frappe.bold(number)),
+			title=_("Invalid Aadhar Number"),
+		)
+	if digits != number:
+		doc.custom_aadhar_number = digits
 
 
 @frappe.whitelist()
