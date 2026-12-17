@@ -92,8 +92,13 @@ frappe.call("saral_hrms.validators.check_setup")
 
 `custom_aadhar_number` ("Aadhar Number") is added to **Employee** with
 `insert_after = status`, so it renders in the right-hand column of the Details tab
-directly under Status. It is a plain Data field; `validate_employee` strips spaces
-and dashes and refuses anything that is not 12 digits.
+directly under Status.
+
+It is stored grouped as `#### #### ####` — `1234 5678 9012`. The field accepts
+whatever is typed or pasted (digits, spaces, dashes), groups it as you type
+(`bind_aadhar_input` keeps the caret in place) and refuses anything that is not 12
+digits; `validate_employee` re-groups on save so an import or API write ends up in
+the same form.
 
 A second, read-only field `custom_aadhar_number_personal` sits under Marital Status
 on the Personal Details tab and shows the same number — Frappe renders a field in

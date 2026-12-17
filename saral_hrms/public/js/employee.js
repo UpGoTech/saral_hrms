@@ -24,23 +24,29 @@ const MAX_DEPTH = 4;
 
 frappe.ui.form.on("Employee", {
 	custom_aadhar_number(frm) {
-		frm.set_value(
-			"custom_aadhar_number_personal",
-			frm.doc.custom_aadhar_number || ""
-		);
+		// show it grouped as #### #### ####, whatever way it was typed or pasted
+		const grouped = format_aadhar(frm.doc.custom_aadhar_number);
+		if (grouped !== (frm.doc.custom_aadhar_number || "")) {
+			frm.set_value("custom_aadhar_number", grouped);
+		}
+		frm.set_value("custom_aadhar_number_personal", grouped);
 		inject_profile_row(frm);
 	},
 
 	refresh(frm) {
-		if (
-			frm.doc.custom_aadhar_number &&
-			!frm.doc.custom_aadhar_number_personal
-		) {
-			frm.set_value(
+		// tidy what is on screen without marking the form dirty; the server
+		// re-groups and re-mirrors on save anyway
+		regroup_in_place(frm, "custom_aadhar_number");
+		if (frm.doc.custom_aadhar_number) {
+			set_in_place(
+				frm,
 				"custom_aadhar_number_personal",
 				frm.doc.custom_aadhar_number
 			);
+		} else {
+			regroup_in_place(frm, "custom_aadhar_number_personal");
 		}
+		bind_aadhar_input(frm);
 		watch_profile(frm);
 	},
 });
@@ -48,7 +54,13 @@ frappe.ui.form.on("Employee", {
 // ---------------------------------------------------------------- profile row
 
 function aadhar_text(frm) {
-	return (frm.doc.custom_aadhar_number || "").trim() || "-";
+	return format_aadhar(frm.doc.custom_aadhar_number) || "-";
+}
+
+// 1234 5678 9012: digits only, four at a time, at most twelve
+function format_aadhar(value) {
+	const digits = (value || "").replace(/[^0-9]/g, "").slice(0, 12);
+	return (digits.match(/.{1,4}/g) || []).join(" ");
 }
 
 function profile_wrapper(frm) {
@@ -162,4 +174,39 @@ function watch_profile(frm) {
 		tries += 1;
 		if (inject_profile_row(frm) || tries > 20) clearInterval(timer);
 	}, 300);
+}
+
+function set_in_place(frm, fieldname, value) {
+	if ((frm.doc[fieldname] || "") === value) return;
+	frm.doc[fieldname] = value;
+	if (frm.refresh_field) frm.refresh_field(fieldname);
+}
+
+function regroup_in_place(frm, fieldname) {
+	set_in_place(frm, fieldname, format_aadhar(frm.doc[fieldname]));
+}
+
+// Format as the key is released rather than only on blur: an Aadhar number is
+// always read in fours, and people type it in one run of digits.
+function bind_aadhar_input(frm) {
+	const field = frm.fields_dict && frm.fields_dict.custom_aadhar_number;
+	const input = field && field.$input;
+	if (!input || !input.length || input[0].__saral_aadhar_bound) return;
+	input[0].__saral_aadhar_bound = true;
+
+	input.on("input", () => {
+		const el = input[0];
+		const raw = el.value || "";
+		const grouped = format_aadhar(raw);
+		if (grouped === raw) return;
+
+		// count the digits left of the caret so it lands back in the right place
+		const caret = el.selectionStart || 0;
+		const digits_before = (raw.slice(0, caret).match(/[0-9]/g) || []).length;
+		const target = digits_before + Math.floor(Math.max(digits_before - 1, 0) / 4);
+
+		el.value = grouped;
+		el.setSelectionRange(Math.min(target, grouped.length), Math.min(target, grouped.length));
+		frm.doc.custom_aadhar_number = grouped;
+	});
 }

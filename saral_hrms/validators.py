@@ -263,28 +263,46 @@ def build_employer_contributions(doc, method=None):
 		doc.set("employer_contributions", rows)
 
 
+AADHAR_FORMAT = "#### #### ####"
+
+
+def aadhar_digits(value):
+	"""Just the digits: what a person types, or what an import brings in."""
+	return re.sub(r"[^0-9]", "", value or "")
+
+
+def format_aadhar(value):
+	"""Group the digits four at a time, as on the card: 1234 5678 9012."""
+	digits = aadhar_digits(value)
+	return " ".join(digits[i : i + 4] for i in range(0, len(digits), 4))
+
+
 def validate_employee(doc, method=None):
-	"""Keep Aadhar Number to 12 digits: strip the spaces and dashes people type,
-	refuse anything else so the field cannot quietly hold a partial number, and
-	mirror it into the read-only copy on the Personal Details tab."""
+	"""Aadhar Number is stored grouped as #### #### #### (public/js/employee.js
+	formats it as it is typed, this is the guard for imports and API writes). It
+	must be 12 digits, and the read-only copy on the Personal Details tab follows."""
 	number = (doc.get("custom_aadhar_number") or "").strip()
 	mirror = (doc.get("custom_aadhar_number_personal") or "").strip()
 	# a bulk import may fill either field; the Details tab wins when both are set
 	number = number or mirror
 
-	if not number:
+	digits = aadhar_digits(number)
+	if not digits:
 		doc.custom_aadhar_number = ""
 		doc.custom_aadhar_number_personal = ""
 		return
 
-	digits = re.sub(r"[\s\-]", "", number)
-	if not (digits.isdigit() and len(digits) == 12):
+	if len(digits) != 12:
 		frappe.throw(
-			_("Aadhar Number must be 12 digits. {0} is not.").format(frappe.bold(number)),
+			_("Aadhar Number must be 12 digits ({0}), {1} has {2}.").format(
+				frappe.bold(AADHAR_FORMAT), frappe.bold(number), len(digits)
+			),
 			title=_("Invalid Aadhar Number"),
 		)
-	doc.custom_aadhar_number = digits
-	doc.custom_aadhar_number_personal = digits
+
+	grouped = format_aadhar(digits)
+	doc.custom_aadhar_number = grouped
+	doc.custom_aadhar_number_personal = grouped
 
 
 @frappe.whitelist()

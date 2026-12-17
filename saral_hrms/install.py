@@ -212,7 +212,7 @@ EMPLOYEE_FIELDS = [
 		"insert_after": "status",
 		"in_standard_filter": 0,
 		"search_index": 1,
-		"description": "12-digit Aadhaar number (UIDAI). Spaces and dashes are stripped on save.",
+		"description": "12-digit Aadhaar number (UIDAI), shown and stored as 1234 5678 9012.",
 	},
 	{
 		"fieldname": "custom_aadhar_number_personal",
@@ -222,7 +222,7 @@ EMPLOYEE_FIELDS = [
 		"read_only": 1,
 		"no_copy": 1,
 		"print_hide": 0,
-		"description": "Mirror of the Aadhar Number in the Details tab; edited there.",
+		"description": "Mirror of the Aadhar Number in the Details tab; edited there. Format 1234 5678 9012.",
 	},
 ]
 
