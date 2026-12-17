@@ -95,6 +95,12 @@ frappe.call("saral_hrms.validators.check_setup")
 directly under Status. It is a plain Data field; `validate_employee` strips spaces
 and dashes and refuses anything that is not 12 digits.
 
+A second, read-only field `custom_aadhar_number_personal` sits under Marital Status
+on the Personal Details tab and shows the same number — Frappe renders a field in
+one place only, so showing it twice needs two fields. `validate_employee` copies the
+value into the mirror on every save (and accepts an import that fills only the
+mirror), while `public/js/employee.js` keeps it in step as the user types.
+
 The Employee **Profile** tab is not part of this app: it is a Vue island
 (`hrms.page.employee-profile`) whose personal card lists date of birth, gender,
 blood group and marital status in a fixed array in the HRMS source. Showing extra

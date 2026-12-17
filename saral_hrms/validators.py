@@ -265,10 +265,16 @@ def build_employer_contributions(doc, method=None):
 
 def validate_employee(doc, method=None):
 	"""Keep Aadhar Number to 12 digits: strip the spaces and dashes people type,
-	refuse anything else so the field cannot quietly hold a partial number."""
+	refuse anything else so the field cannot quietly hold a partial number, and
+	mirror it into the read-only copy on the Personal Details tab."""
 	number = (doc.get("custom_aadhar_number") or "").strip()
+	mirror = (doc.get("custom_aadhar_number_personal") or "").strip()
+	# a bulk import may fill either field; the Details tab wins when both are set
+	number = number or mirror
+
 	if not number:
 		doc.custom_aadhar_number = ""
+		doc.custom_aadhar_number_personal = ""
 		return
 
 	digits = re.sub(r"[\s\-]", "", number)
@@ -277,8 +283,8 @@ def validate_employee(doc, method=None):
 			_("Aadhar Number must be 12 digits. {0} is not.").format(frappe.bold(number)),
 			title=_("Invalid Aadhar Number"),
 		)
-	if digits != number:
-		doc.custom_aadhar_number = digits
+	doc.custom_aadhar_number = digits
+	doc.custom_aadhar_number_personal = digits
 
 
 @frappe.whitelist()

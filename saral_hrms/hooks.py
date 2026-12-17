@@ -30,6 +30,7 @@ doc_events = {
 # picking a Salary Structure fills the grids with that structure's components
 doctype_js = {
 	"Salary Structure Assignment": "public/js/salary_structure_assignment.js",
+	"Employee": "public/js/employee.js",
 }
 
 after_install = "saral_hrms.install.after_install"

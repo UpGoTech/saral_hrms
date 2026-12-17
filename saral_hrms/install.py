@@ -201,7 +201,9 @@ def sync_grid_columns():
 # ---------------------------------------------------------------- Employee fields
 
 # One field on Employee, placed right below the Status field in the Details tab
-# (column_break1 holds date_of_joining, image, status).
+# (column_break1 holds date_of_joining, image, status), plus a read-only mirror
+# below Marital Status in the Personal Details tab: Frappe renders a field once,
+# so the same number cannot be shown in two places without a second field.
 EMPLOYEE_FIELDS = [
 	{
 		"fieldname": "custom_aadhar_number",
@@ -211,6 +213,16 @@ EMPLOYEE_FIELDS = [
 		"in_standard_filter": 0,
 		"search_index": 1,
 		"description": "12-digit Aadhaar number (UIDAI). Spaces and dashes are stripped on save.",
+	},
+	{
+		"fieldname": "custom_aadhar_number_personal",
+		"label": "Aadhar Number",
+		"fieldtype": "Data",
+		"insert_after": "marital_status",
+		"read_only": 1,
+		"no_copy": 1,
+		"print_hide": 0,
+		"description": "Mirror of the Aadhar Number in the Details tab; edited there.",
 	},
 ]
 

@@ -3,3 +3,4 @@
 [post_model_sync]
 saral_hrms.patches.v0_2_earning_deduction_layout
 saral_hrms.patches.v0_3_employee_aadhar_number
+saral_hrms.patches.v0_4_employee_aadhar_personal
