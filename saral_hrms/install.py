@@ -16,6 +16,8 @@ row, so a row cannot override it. Heads that a worker structure multiplies by
 the formula result is prorated a second time.
 """
 
+import json
+
 import frappe
 from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
 from frappe.utils import cint
@@ -24,107 +26,73 @@ EARN = "Salary Assignment Earning"
 DED = "Salary Assignment Deduction"
 ER = "Salary Assignment Employer"
 
-# (component name, type, depends_on_payment_days, abbr)
-COMPONENTS = [
-	("Basic - Monthly", "Earning", 1, "B"),
-	("Basic - Daily", "Earning", 0, "BD"),
-	("DA - Monthly", "Earning", 1, "DA"),
-	("DA - Daily", "Earning", 0, "DAD"),
-	("House Rent Allowance", "Earning", 1, "HRA"),
-	("Conveyance Allowance", "Earning", 1, "CONV"),
-	("Medical Allowance", "Earning", 1, "MED"),
-	("Telephone Allowance", "Earning", 1, "TEL"),
-	("Education Allowance", "Earning", 1, "EDU"),
-	("Attendance Allowance", "Earning", 1, "ATT"),
-	("Washing Allowance", "Earning", 1, "WASH"),
-	("Other Allowance", "Earning", 1, "OTH"),
-	("Heat Allowance", "Earning", 1, "HEAT"),
-	("CNC Allowance", "Earning", 1, "CNC"),
-	("Special Allowance", "Earning", 1, "SPL"),
-	("LH Allowance", "Earning", 1, "LH"),
-	# daily variants — multiplied by payment_days in the worker structure
-	("Washing - Daily", "Earning", 0, "WASHD"),
-	("Heat - Daily", "Earning", 0, "HEATD"),
-	("Education - Daily", "Earning", 0, "EDUD"),
-	("Special - Daily", "Earning", 0, "SPLD"),
-	("LH - Daily", "Earning", 0, "LHD"),
-	("Other - Daily", "Earning", 0, "OTHD"),
-	("CNC - Daily", "Earning", 0, "CNCD"),
-	# employee-side statutory
-	("Provident Fund", "Deduction", 0, "PF"),
-	("Employee State Insurance", "Deduction", 0, "ESI"),
-	("Professional Tax", "Deduction", 0, "PT"),
-	("Income Tax", "Deduction", 0, "IT"),
-	# employer-side statutory — informational, never touches net pay
-	("Employer PF", "Deduction", 0, "EMPR-PF"),
-	("Employer EPS", "Deduction", 0, "EMPR-EPS"),
-	("Employer EDLI", "Deduction", 0, "EMPR-EDLI"),
-	("Employer PF Admin", "Deduction", 0, "EMPR-PFADM"),
-	("Employer ESIC", "Deduction", 0, "EMPR-ESI"),
-	("Employer Gratuity", "Deduction", 0, "EMPR-GRAT"),
-	("Employer Bonus", "Deduction", 0, "EMPR-BONUS"),
-]
+# ---------------------------------------------------------------- component seed
+#
+# One JSON file drives every component this app owns: `data/salary_components.json`.
+# Adding a head is appending one object there — no Python change. Each entry is
+# created on install, and again on every company creation/save, and is skipped
+# when a Salary Component of that name already exists — the same shape HRMS uses
+# in `make_salary_components()`. An entry may declare the flat Currency
+# `fieldname` it mirrors into; that field is created and registered here too.
 
+DATA_FILE = "data/salary_components.json"
+
+# components treated as non-taxable when an entry does not say
 NON_TAXABLE = {
 	"Conveyance Allowance", "Medical Allowance", "Washing Allowance", "Heat Allowance",
 	"LH Allowance", "Washing - Daily", "Heat - Daily", "LH - Daily",
 }
 
-# component -> flat field on the assignment (the formulas read these)
-COMPONENT_FIELD = {
-	"Basic - Monthly": "custom_basic",
-	"Basic - Daily": "custom_basic_rate",
-	"DA - Monthly": "custom_da",
-	"DA - Daily": "custom_da_rate",
-	"House Rent Allowance": "custom_hra",
-	"Conveyance Allowance": "custom_conv",
-	"Medical Allowance": "custom_med",
-	"Telephone Allowance": "custom_tel",
-	"Education Allowance": "custom_edu",
-	"Education - Daily": "custom_edu",
-	"Attendance Allowance": "custom_att",
-	"Washing Allowance": "custom_wash",
-	"Washing - Daily": "custom_wash",
-	"Other Allowance": "custom_oth",
-	"Other - Daily": "custom_oth",
-	"Heat Allowance": "custom_heat",
-	"Heat - Daily": "custom_heat",
-	"CNC Allowance": "custom_cnc",
-	"CNC - Daily": "custom_cnc",
-	"Special Allowance": "custom_spl",
-	"Special - Daily": "custom_spl",
-	"LH Allowance": "custom_lh",
-	"LH - Daily": "custom_lh",
-	"Provident Fund": "custom_pf",
-	"Employee State Insurance": "custom_esi",
-	"Professional Tax": "custom_pt",
-	"Income Tax": "custom_it",
-	"Employer PF": "custom_er_pf",
-	"Employer EPS": "custom_er_eps",
-	"Employer EDLI": "custom_er_edli",
-	"Employer PF Admin": "custom_er_admin",
-	"Employer ESIC": "custom_er_esi",
-	"Employer Gratuity": "custom_er_gratuity",
-	"Employer Bonus": "custom_er_bonus",
-}
 
-# (fieldname, label) — flat mirrors, in grid order
-FIELDS = [
-	("custom_basic", "Basic"), ("custom_basic_rate", "Daily Basic Rate"),
-	("custom_da", "Dearness Allowance"), ("custom_da_rate", "Daily DA Rate"),
-	("custom_hra", "House Rent Allowance"), ("custom_conv", "Conveyance Allowance"),
-	("custom_med", "Medical Allowance"), ("custom_tel", "Telephone Allowance"),
-	("custom_edu", "Education Allowance"), ("custom_att", "Attendance Allowance"),
-	("custom_wash", "Washing Allowance"), ("custom_oth", "Other Allowance"),
-	("custom_heat", "Heat Allowance"), ("custom_cnc", "CNC Allowance"),
-	("custom_spl", "Special Allowance"), ("custom_lh", "LH Allowance"),
-	("custom_pf", "Provident Fund"), ("custom_esi", "Employee State Insurance"),
-	("custom_pt", "Professional Tax"), ("custom_it", "Income Tax"),
-	("custom_er_pf", "Employer PF"), ("custom_er_eps", "Employer EPS"),
-	("custom_er_edli", "Employer EDLI"), ("custom_er_admin", "Employer PF Admin"),
-	("custom_er_esi", "Employer ESIC"), ("custom_er_gratuity", "Employer Gratuity"),
-	("custom_er_bonus", "Employer Bonus"),
+def load_component_defs() -> list:
+	path = frappe.get_app_path("saral_hrms", *DATA_FILE.split("/"))
+	with open(path) as handle:
+		seed = json.load(handle)
+
+	defs = []
+	for entry in seed:
+		name = entry["salary_component"]
+		typ = entry.get("type", "Earning")
+		defs.append({
+			"salary_component": name,
+			"salary_component_abbr": entry["salary_component_abbr"],
+			"type": typ,
+			"depends_on_payment_days": cint(entry.get("depends_on_payment_days")),
+			"is_tax_applicable": cint(
+				entry.get(
+					"is_tax_applicable",
+					1 if (typ == "Earning" and name not in NON_TAXABLE) else 0,
+				)
+			),
+			"fieldname": entry.get("fieldname"),
+			"label": entry.get("label") or name,
+			# the registry defines the head and its field; `seed` decides whether a
+			# new company gets it created. Absent = yes, so appending an object is
+			# enough to have it created; the heads that came from the migration are
+			# marked false and are never created on their behalf.
+			"seed": bool(entry.get("seed", True)),
+		})
+	return defs
+
+
+COMPONENT_DEFS = load_component_defs()
+
+# plain tuples, for callers that only want the names
+COMPONENTS = [
+	(d["salary_component"], d["type"], d["depends_on_payment_days"], d["salary_component_abbr"])
+	for d in COMPONENT_DEFS
 ]
+
+# component -> flat field on the assignment (the formulas read these)
+COMPONENT_FIELD = {d["salary_component"]: d["fieldname"] for d in COMPONENT_DEFS if d["fieldname"]}
+
+# (fieldname, label) — flat mirrors, in the order the seed file first mentions them
+FIELDS = []
+_seen_fields = set()
+for _def in COMPONENT_DEFS:
+	if _def["fieldname"] and _def["fieldname"] not in _seen_fields:
+		FIELDS.append((_def["fieldname"], _def["label"]))
+		_seen_fields.add(_def["fieldname"])
 
 FIELD_NAMES = [f for f, _label in FIELDS]
 
@@ -303,33 +271,72 @@ def after_install():
 	print("saral_hrms: grids, fields and components ready")
 
 
+def make_components_for_company(doc=None, method=None):
+	"""Seed the components for a new company — `Company` after_insert / on_update.
+
+	Salary Component is global, not company-scoped, so on the second company of a
+	site every entry is already there and nothing is created. The exists() sweep
+	keeps a company save cheap: the field/component work only runs when the seed
+	file has an entry the site does not have yet.
+	"""
+	if frappe.flags.in_install or frappe.flags.in_migrate:
+		return
+
+	missing = [
+		d
+		for d in COMPONENT_DEFS
+		if d["seed"] and not frappe.db.exists("Salary Component", d["salary_component"])
+	]
+	if not missing:
+		return
+
+	create_fields()
+	apply_field_order()
+	create_components()
+
+
 def create_fields():
 	create_custom_fields(field_defs(), ignore_validate=True)
 
 
 def create_components():
-	for name, typ, proration, abbr in COMPONENTS:
+	"""Create the seeded components; skip the ones that exist.
+
+	Two independent rules:
+	  · `seed` in the JSON decides whether a missing component is created at all.
+	    Registry-only entries (the heads the migration loaded) are never created
+	    on their behalf, so a new company does not inherit BSIL's head list.
+	  · an existing component is left alone except for its proration flag, which
+	    lives on the component and is fetched into every structure row, so the
+	    file stays authoritative for it.
+	"""
+	for definition in COMPONENT_DEFS:
+		name = definition["salary_component"]
+		proration = definition["depends_on_payment_days"]
+
 		if frappe.db.exists("Salary Component", name):
-			# proration lives on the component and is fetched into every row,
-			# so keep it authoritative even for pre-existing components
 			current = frappe.db.get_value("Salary Component", name, "depends_on_payment_days")
 			if int(current or 0) != proration:
 				frappe.db.set_value("Salary Component", name, "depends_on_payment_days", proration)
 			continue
+
+		if not definition["seed"]:
+			continue
+
 		doc = {
 			"doctype": "Salary Component",
 			"salary_component": name,
-			"salary_component_abbr": abbr,
-			"type": typ,
+			"salary_component_abbr": definition["salary_component_abbr"],
+			"type": definition["type"],
 			"depends_on_payment_days": proration,
-			"is_tax_applicable": 1 if (typ == "Earning" and name not in NON_TAXABLE) else 0,
+			"is_tax_applicable": definition["is_tax_applicable"],
 		}
 		try:
 			frappe.get_doc(doc).insert(ignore_permissions=True)
 		except Exception:
 			# abbreviation clash — retry with a derived one
 			frappe.clear_last_message()
-			doc["salary_component_abbr"] = name[:3].upper() + "X"
+			doc["salary_component_abbr"] = (definition["salary_component_abbr"] or name[:3].upper()) + "X"
 			frappe.get_doc(doc).insert(ignore_permissions=True)
 
 
