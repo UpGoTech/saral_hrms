@@ -77,12 +77,8 @@ Assignment that the formula reads. A head whose amount is derived from other
 heads (bonus %, gratuity) leaves them out — its formula references the fields
 that already exist.
 
-**The file is a registry, not a to-do list.** Every entry defines a head and,
-optionally, the field it mirrors into; `"seed": true` is what asks for the
-component to be *created* on a new company. Entries without the key default to
-true, so appending an object is enough. The 34 heads that came from the BSIL
-migration ship with `"seed": false` — they are known to the app (mapping,
-validation, form layout) but are never created on a new company's behalf.
+Every entry in `salary_components.json` defines a head, optionally the field it
+mirrors into, and is created automatically if it does not already exist.
 
 Creation is skipped when a Salary Component of that name already exists, the same
 shape HRMS uses in `make_salary_components()`. It runs on install, on every

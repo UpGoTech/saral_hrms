@@ -6,8 +6,7 @@
 		"depends_on_payment_days": 1,
 		"is_tax_applicable": 1,
 		"fieldname": "custom_basic",
-		"label": "Basic",
-		"seed": false
+		"label": "Basic"
 	},
 	{
 		"salary_component": "Basic - Daily",
@@ -16,8 +15,7 @@
 		"depends_on_payment_days": 0,
 		"is_tax_applicable": 1,
 		"fieldname": "custom_basic_rate",
-		"label": "Daily Basic Rate",
-		"seed": true
+		"label": "Daily Basic Rate"
 	},
 	{
 		"salary_component": "DA - Monthly",
@@ -26,8 +24,7 @@
 		"depends_on_payment_days": 1,
 		"is_tax_applicable": 1,
 		"fieldname": "custom_da",
-		"label": "Dearness Allowance",
-		"seed": false
+		"label": "Dearness Allowance"
 	},
 	{
 		"salary_component": "DA - Daily",
@@ -36,8 +33,7 @@
 		"depends_on_payment_days": 0,
 		"is_tax_applicable": 1,
 		"fieldname": "custom_da_rate",
-		"label": "Daily DA Rate",
-		"seed": false
+		"label": "Daily DA Rate"
 	},
 	{
 		"salary_component": "House Rent Allowance",
@@ -46,8 +42,7 @@
 		"depends_on_payment_days": 1,
 		"is_tax_applicable": 1,
 		"fieldname": "custom_hra",
-		"label": "House Rent Allowance",
-		"seed": true
+		"label": "House Rent Allowance"
 	},
 	{
 		"salary_component": "Conveyance Allowance",
@@ -56,8 +51,7 @@
 		"depends_on_payment_days": 1,
 		"is_tax_applicable": 0,
 		"fieldname": "custom_conv",
-		"label": "Conveyance Allowance",
-		"seed": true
+		"label": "Conveyance Allowance"
 	},
 	{
 		"salary_component": "Medical Allowance",
@@ -66,8 +60,7 @@
 		"depends_on_payment_days": 1,
 		"is_tax_applicable": 0,
 		"fieldname": "custom_med",
-		"label": "Medical Allowance",
-		"seed": true
+		"label": "Medical Allowance"
 	},
 	{
 		"salary_component": "Telephone Allowance",
@@ -76,8 +69,7 @@
 		"depends_on_payment_days": 1,
 		"is_tax_applicable": 1,
 		"fieldname": "custom_tel",
-		"label": "Telephone Allowance",
-		"seed": true
+		"label": "Telephone Allowance"
 	},
 	{
 		"salary_component": "Education Allowance",
@@ -86,8 +78,7 @@
 		"depends_on_payment_days": 1,
 		"is_tax_applicable": 1,
 		"fieldname": "custom_edu",
-		"label": "Education Allowance",
-		"seed": true
+		"label": "Education Allowance"
 	},
 	{
 		"salary_component": "Attendance Allowance",
@@ -96,8 +87,7 @@
 		"depends_on_payment_days": 1,
 		"is_tax_applicable": 1,
 		"fieldname": "custom_att",
-		"label": "Attendance Allowance",
-		"seed": true
+		"label": "Attendance Allowance"
 	},
 	{
 		"salary_component": "Washing Allowance",
@@ -106,8 +96,7 @@
 		"depends_on_payment_days": 1,
 		"is_tax_applicable": 0,
 		"fieldname": "custom_wash",
-		"label": "Washing Allowance",
-		"seed": true
+		"label": "Washing Allowance"
 	},
 	{
 		"salary_component": "Other Allowance",
@@ -116,8 +105,7 @@
 		"depends_on_payment_days": 1,
 		"is_tax_applicable": 1,
 		"fieldname": "custom_oth",
-		"label": "Other Allowance",
-		"seed": true
+		"label": "Other Allowance"
 	},
 	{
 		"salary_component": "Heat Allowance",
@@ -126,8 +114,7 @@
 		"depends_on_payment_days": 1,
 		"is_tax_applicable": 0,
 		"fieldname": "custom_heat",
-		"label": "Heat Allowance",
-		"seed": true
+		"label": "Heat Allowance"
 	},
 	{
 		"salary_component": "CNC Allowance",
@@ -136,8 +123,7 @@
 		"depends_on_payment_days": 1,
 		"is_tax_applicable": 1,
 		"fieldname": "custom_cnc",
-		"label": "CNC Allowance",
-		"seed": true
+		"label": "CNC Allowance"
 	},
 	{
 		"salary_component": "Special Allowance",
@@ -146,8 +132,7 @@
 		"depends_on_payment_days": 1,
 		"is_tax_applicable": 1,
 		"fieldname": "custom_spl",
-		"label": "Special Allowance",
-		"seed": true
+		"label": "Special Allowance"
 	},
 	{
 		"salary_component": "LH Allowance",
@@ -156,8 +141,7 @@
 		"depends_on_payment_days": 1,
 		"is_tax_applicable": 0,
 		"fieldname": "custom_lh",
-		"label": "LH Allowance",
-		"seed": false
+		"label": "LH Allowance"
 	},
 	{
 		"salary_component": "Washing - Daily",
@@ -165,8 +149,7 @@
 		"type": "Earning",
 		"depends_on_payment_days": 0,
 		"is_tax_applicable": 0,
-		"fieldname": "custom_wash",
-		"seed": false
+		"fieldname": "custom_wash"
 	},
 	{
 		"salary_component": "Heat - Daily",
@@ -174,8 +157,7 @@
 		"type": "Earning",
 		"depends_on_payment_days": 0,
 		"is_tax_applicable": 0,
-		"fieldname": "custom_heat",
-		"seed": false
+		"fieldname": "custom_heat"
 	},
 	{
 		"salary_component": "Education - Daily",
@@ -183,8 +165,7 @@
 		"type": "Earning",
 		"depends_on_payment_days": 0,
 		"is_tax_applicable": 1,
-		"fieldname": "custom_edu",
-		"seed": false
+		"fieldname": "custom_edu"
 	},
 	{
 		"salary_component": "Special - Daily",
@@ -192,8 +173,7 @@
 		"type": "Earning",
 		"depends_on_payment_days": 0,
 		"is_tax_applicable": 1,
-		"fieldname": "custom_spl",
-		"seed": false
+		"fieldname": "custom_spl"
 	},
 	{
 		"salary_component": "LH - Daily",
@@ -201,8 +181,7 @@
 		"type": "Earning",
 		"depends_on_payment_days": 0,
 		"is_tax_applicable": 0,
-		"fieldname": "custom_lh",
-		"seed": false
+		"fieldname": "custom_lh"
 	},
 	{
 		"salary_component": "Other - Daily",
@@ -210,8 +189,7 @@
 		"type": "Earning",
 		"depends_on_payment_days": 0,
 		"is_tax_applicable": 1,
-		"fieldname": "custom_oth",
-		"seed": false
+		"fieldname": "custom_oth"
 	},
 	{
 		"salary_component": "CNC - Daily",
@@ -219,8 +197,7 @@
 		"type": "Earning",
 		"depends_on_payment_days": 0,
 		"is_tax_applicable": 1,
-		"fieldname": "custom_cnc",
-		"seed": false
+		"fieldname": "custom_cnc"
 	},
 	{
 		"salary_component": "Provident Fund",
@@ -229,8 +206,7 @@
 		"depends_on_payment_days": 1,
 		"is_tax_applicable": 0,
 		"fieldname": "custom_pf",
-		"label": "Provident Fund",
-		"seed": false
+		"label": "Provident Fund"
 	},
 	{
 		"salary_component": "Employee State Insurance",
@@ -239,8 +215,7 @@
 		"depends_on_payment_days": 0,
 		"is_tax_applicable": 0,
 		"fieldname": "custom_esi",
-		"label": "Employee State Insurance",
-		"seed": false
+		"label": "Employee State Insurance"
 	},
 	{
 		"salary_component": "Professional Tax",
@@ -249,8 +224,7 @@
 		"depends_on_payment_days": 1,
 		"is_tax_applicable": 0,
 		"fieldname": "custom_pt",
-		"label": "Professional Tax",
-		"seed": false
+		"label": "Professional Tax"
 	},
 	{
 		"salary_component": "Income Tax",
@@ -259,8 +233,7 @@
 		"depends_on_payment_days": 1,
 		"is_tax_applicable": 0,
 		"fieldname": "custom_it",
-		"label": "Income Tax",
-		"seed": false
+		"label": "Income Tax"
 	},
 	{
 		"salary_component": "Employer PF",
@@ -269,8 +242,7 @@
 		"depends_on_payment_days": 0,
 		"is_tax_applicable": 0,
 		"fieldname": "custom_er_pf",
-		"label": "Employer PF",
-		"seed": false
+		"label": "Employer PF"
 	},
 	{
 		"salary_component": "Employer EPS",
@@ -279,8 +251,7 @@
 		"depends_on_payment_days": 0,
 		"is_tax_applicable": 0,
 		"fieldname": "custom_er_eps",
-		"label": "Employer EPS",
-		"seed": false
+		"label": "Employer EPS"
 	},
 	{
 		"salary_component": "Employer EDLI",
@@ -289,8 +260,7 @@
 		"depends_on_payment_days": 0,
 		"is_tax_applicable": 0,
 		"fieldname": "custom_er_edli",
-		"label": "Employer EDLI",
-		"seed": false
+		"label": "Employer EDLI"
 	},
 	{
 		"salary_component": "Employer PF Admin",
@@ -299,8 +269,7 @@
 		"depends_on_payment_days": 0,
 		"is_tax_applicable": 0,
 		"fieldname": "custom_er_admin",
-		"label": "Employer PF Admin",
-		"seed": false
+		"label": "Employer PF Admin"
 	},
 	{
 		"salary_component": "Employer ESIC",
@@ -309,8 +278,7 @@
 		"depends_on_payment_days": 0,
 		"is_tax_applicable": 0,
 		"fieldname": "custom_er_esi",
-		"label": "Employer ESIC",
-		"seed": false
+		"label": "Employer ESIC"
 	},
 	{
 		"salary_component": "Employer Gratuity",
@@ -319,8 +287,7 @@
 		"depends_on_payment_days": 0,
 		"is_tax_applicable": 0,
 		"fieldname": "custom_er_gratuity",
-		"label": "Employer Gratuity",
-		"seed": false
+		"label": "Employer Gratuity"
 	},
 	{
 		"salary_component": "Employer Bonus",
@@ -329,8 +296,7 @@
 		"depends_on_payment_days": 0,
 		"is_tax_applicable": 0,
 		"fieldname": "custom_er_bonus",
-		"label": "Employer Bonus",
-		"seed": false
+		"label": "Employer Bonus"
 	},
 	{
 		"salary_component": "Setter Allowance",
@@ -339,8 +305,7 @@
 		"depends_on_payment_days": 1,
 		"is_tax_applicable": 1,
 		"fieldname": "custom_setter",
-		"label": "Setter Allowance",
-		"seed": true
+		"label": "Setter Allowance"
 	},
 	{
 		"salary_component": "House Rent Allowance - Daily",
@@ -349,8 +314,7 @@
 		"depends_on_payment_days": 0,
 		"is_tax_applicable": 1,
 		"fieldname": "custom_hra_rate",
-		"label": "Daily HRA Rate",
-		"seed": true
+		"label": "Daily HRA Rate"
 	},
 	{
 		"salary_component": "Conveyance Allowance - Daily",
@@ -359,8 +323,7 @@
 		"depends_on_payment_days": 0,
 		"is_tax_applicable": 0,
 		"fieldname": "custom_conv_rate",
-		"label": "Daily Conveyance Rate",
-		"seed": true
+		"label": "Daily Conveyance Rate"
 	},
 	{
 		"salary_component": "Medical Allowance - Daily",
@@ -369,8 +332,7 @@
 		"depends_on_payment_days": 0,
 		"is_tax_applicable": 0,
 		"fieldname": "custom_med_rate",
-		"label": "Daily Medical Rate",
-		"seed": true
+		"label": "Daily Medical Rate"
 	},
 	{
 		"salary_component": "Telephone Allowance - Daily",
@@ -379,8 +341,7 @@
 		"depends_on_payment_days": 0,
 		"is_tax_applicable": 1,
 		"fieldname": "custom_tel_rate",
-		"label": "Daily Telephone Rate",
-		"seed": true
+		"label": "Daily Telephone Rate"
 	},
 	{
 		"salary_component": "Attendance Allowance - Daily",
@@ -389,8 +350,7 @@
 		"depends_on_payment_days": 0,
 		"is_tax_applicable": 1,
 		"fieldname": "custom_att_rate",
-		"label": "Daily Attendance Rate",
-		"seed": true
+		"label": "Daily Attendance Rate"
 	},
 	{
 		"salary_component": "Setter Allowance - Daily",
@@ -399,7 +359,6 @@
 		"depends_on_payment_days": 0,
 		"is_tax_applicable": 1,
 		"fieldname": "custom_setter_rate",
-		"label": "Daily Setter Rate",
-		"seed": true
+		"label": "Daily Setter Rate"
 	}
 ]

@@ -66,11 +66,6 @@ def load_component_defs() -> list:
 			),
 			"fieldname": entry.get("fieldname"),
 			"label": entry.get("label") or name,
-			# the registry defines the head and its field; `seed` decides whether a
-			# new company gets it created. Absent = yes, so appending an object is
-			# enough to have it created; the heads that came from the migration are
-			# marked false and are never created on their behalf.
-			"seed": bool(entry.get("seed", True)),
 		})
 	return defs
 
@@ -285,7 +280,7 @@ def make_components_for_company(doc=None, method=None):
 	missing = [
 		d
 		for d in COMPONENT_DEFS
-		if d["seed"] and not frappe.db.exists("Salary Component", d["salary_component"])
+		if not frappe.db.exists("Salary Component", d["salary_component"])
 	]
 	if not missing:
 		return
@@ -300,15 +295,11 @@ def create_fields():
 
 
 def create_components():
-	"""Create the seeded components; skip the ones that exist.
+	"""Create the components listed in `salary_components.json`; skip ones that exist.
 
-	Two independent rules:
-	  · `seed` in the JSON decides whether a missing component is created at all.
-	    Registry-only entries (the heads the migration loaded) are never created
-	    on their behalf, so a new company does not inherit BSIL's head list.
-	  · an existing component is left alone except for its proration flag, which
-	    lives on the component and is fetched into every structure row, so the
-	    file stays authoritative for it.
+	An existing component is left alone except for its proration flag, which
+	lives on the component and is fetched into every structure row, so the
+	file stays authoritative for it.
 	"""
 	for definition in COMPONENT_DEFS:
 		name = definition["salary_component"]
@@ -318,9 +309,6 @@ def create_components():
 			current = frappe.db.get_value("Salary Component", name, "depends_on_payment_days")
 			if int(current or 0) != proration:
 				frappe.db.set_value("Salary Component", name, "depends_on_payment_days", proration)
-			continue
-
-		if not definition["seed"]:
 			continue
 
 		doc = {
