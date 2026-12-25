@@ -14,8 +14,6 @@ from frappe.utils import flt
 
 from saral_hrms.install import COMPONENTS, COMPONENT_FIELD, EARN, DED, ER, FIELDS, FIELD_NAMES
 
-AMOUNT_FIELDS = [f for f in FIELD_NAMES if not f.endswith("_rate")]
-RATE_FIELDS = [f for f in FIELD_NAMES if f.endswith("_rate")]
 
 CHILD = {"custom_earnings": EARN, "custom_deductions": DED, "custom_employer_share": ER}
 SOURCE = {"custom_earnings": "earnings", "custom_deductions": "deductions",
@@ -26,7 +24,6 @@ def validate_assignment(doc, method=None):
 	"""1. same-named field elsewhere shadows the assignment
 	2. grid rows and flat fields must agree
 	3. component total disagrees with base
-	4. values typed into the daily-rate fields of a monthly assignment (or vice versa)
 	"""
 	_guard_shadow_fields()
 	sync_grids(doc)
@@ -143,24 +140,7 @@ def _guard_shadow_fields():
 
 
 def _check_total_vs_base(doc):
-	# the same head must not be filled in both regimes
-	for monthly, daily in (("custom_basic", "custom_basic_rate"),
-	                       ("custom_da", "custom_da_rate")):
-		if flt(doc.get(monthly)) and flt(doc.get(daily)):
-			frappe.throw(
-				_("{0} and {1} are both filled in. A head is either a monthly amount "
-				  "or a daily rate on one assignment, not both.").format(
-					frappe.bold(monthly), frappe.bold(daily)),
-				title=_("Mixed pay regime"),
-			)
-
-	rates = sum(flt(doc.get(f)) for f in RATE_FIELDS)
-	if rates:
-		# daily-rated: the monthly gross depends on days paid, so base cannot be
-		# compared against the component total here
-		return
-
-	total = sum(flt(doc.get(f)) for f in AMOUNT_FIELDS)
+	total = sum(flt(doc.get(f)) for f in FIELD_NAMES)
 	base = flt(doc.base)
 	if base and total and abs(total - base) > 1:
 		frappe.msgprint(
@@ -193,8 +173,8 @@ def guard_salary_slip(doc, method=None):
 		return
 
 	values = frappe.db.get_value("Salary Structure Assignment", assignment,
-	                             AMOUNT_FIELDS + RATE_FIELDS, as_dict=True) or {}
-	filled = sum(flt(values.get(f)) for f in AMOUNT_FIELDS + RATE_FIELDS)
+	                             FIELD_NAMES, as_dict=True) or {}
+	filled = sum(flt(values.get(f)) for f in FIELD_NAMES)
 
 	if not filled and flt(doc.payment_days) > 0:
 		frappe.throw(

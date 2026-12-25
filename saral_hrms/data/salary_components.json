@@ -1,6 +1,6 @@
 [
 	{
-		"salary_component": "Basic - Monthly",
+		"salary_component": "Basic",
 		"salary_component_abbr": "B",
 		"type": "Earning",
 		"depends_on_payment_days": 1,
@@ -9,31 +9,13 @@
 		"label": "Basic"
 	},
 	{
-		"salary_component": "Basic - Daily",
-		"salary_component_abbr": "BD",
-		"type": "Earning",
-		"depends_on_payment_days": 0,
-		"is_tax_applicable": 1,
-		"fieldname": "custom_basic_rate",
-		"label": "Daily Basic Rate"
-	},
-	{
-		"salary_component": "DA - Monthly",
+		"salary_component": "Dearness Allowance",
 		"salary_component_abbr": "DA",
 		"type": "Earning",
 		"depends_on_payment_days": 1,
 		"is_tax_applicable": 1,
 		"fieldname": "custom_da",
 		"label": "Dearness Allowance"
-	},
-	{
-		"salary_component": "DA - Daily",
-		"salary_component_abbr": "DAD",
-		"type": "Earning",
-		"depends_on_payment_days": 0,
-		"is_tax_applicable": 1,
-		"fieldname": "custom_da_rate",
-		"label": "Daily DA Rate"
 	},
 	{
 		"salary_component": "House Rent Allowance",
@@ -63,13 +45,13 @@
 		"label": "Medical Allowance"
 	},
 	{
-		"salary_component": "Telephone Allowance",
-		"salary_component_abbr": "TEL",
+		"salary_component": "Other Allowance",
+		"salary_component_abbr": "OTH",
 		"type": "Earning",
 		"depends_on_payment_days": 1,
 		"is_tax_applicable": 1,
-		"fieldname": "custom_tel",
-		"label": "Telephone Allowance"
+		"fieldname": "custom_oth",
+		"label": "Other Allowance"
 	},
 	{
 		"salary_component": "Education Allowance",
@@ -79,6 +61,24 @@
 		"is_tax_applicable": 1,
 		"fieldname": "custom_edu",
 		"label": "Education Allowance"
+	},
+	{
+		"salary_component": "Variable Pay",
+		"salary_component_abbr": "VP",
+		"type": "Earning",
+		"depends_on_payment_days": 1,
+		"is_tax_applicable": 1,
+		"fieldname": "custom_vp",
+		"label": "Variable Pay"
+	},
+	{
+		"salary_component": "Heat Allowance",
+		"salary_component_abbr": "HEAT",
+		"type": "Earning",
+		"depends_on_payment_days": 1,
+		"is_tax_applicable": 0,
+		"fieldname": "custom_heat",
+		"label": "Heat Allowance"
 	},
 	{
 		"salary_component": "Attendance Allowance",
@@ -99,22 +99,13 @@
 		"label": "Washing Allowance"
 	},
 	{
-		"salary_component": "Other Allowance",
-		"salary_component_abbr": "OTH",
-		"type": "Earning",
-		"depends_on_payment_days": 1,
-		"is_tax_applicable": 1,
-		"fieldname": "custom_oth",
-		"label": "Other Allowance"
-	},
-	{
-		"salary_component": "Heat Allowance",
-		"salary_component_abbr": "HEAT",
+		"salary_component": "Leading Head Allowance",
+		"salary_component_abbr": "LH",
 		"type": "Earning",
 		"depends_on_payment_days": 1,
 		"is_tax_applicable": 0,
-		"fieldname": "custom_heat",
-		"label": "Heat Allowance"
+		"fieldname": "custom_lh",
+		"label": "Leading Head Allowance"
 	},
 	{
 		"salary_component": "CNC Allowance",
@@ -126,78 +117,22 @@
 		"label": "CNC Allowance"
 	},
 	{
-		"salary_component": "Special Allowance",
-		"salary_component_abbr": "SPL",
+		"salary_component": "Seniority Allowance",
+		"salary_component_abbr": "SEN",
 		"type": "Earning",
 		"depends_on_payment_days": 1,
 		"is_tax_applicable": 1,
-		"fieldname": "custom_spl",
-		"label": "Special Allowance"
+		"fieldname": "custom_sen",
+		"label": "Seniority Allowance"
 	},
 	{
-		"salary_component": "LH Allowance",
-		"salary_component_abbr": "LH",
+		"salary_component": "Setter Allowance",
+		"salary_component_abbr": "SET",
 		"type": "Earning",
 		"depends_on_payment_days": 1,
-		"is_tax_applicable": 0,
-		"fieldname": "custom_lh",
-		"label": "LH Allowance"
-	},
-	{
-		"salary_component": "Washing - Daily",
-		"salary_component_abbr": "WASHD",
-		"type": "Earning",
-		"depends_on_payment_days": 0,
-		"is_tax_applicable": 0,
-		"fieldname": "custom_wash"
-	},
-	{
-		"salary_component": "Heat - Daily",
-		"salary_component_abbr": "HEATD",
-		"type": "Earning",
-		"depends_on_payment_days": 0,
-		"is_tax_applicable": 0,
-		"fieldname": "custom_heat"
-	},
-	{
-		"salary_component": "Education - Daily",
-		"salary_component_abbr": "EDUD",
-		"type": "Earning",
-		"depends_on_payment_days": 0,
 		"is_tax_applicable": 1,
-		"fieldname": "custom_edu"
-	},
-	{
-		"salary_component": "Special - Daily",
-		"salary_component_abbr": "SPLD",
-		"type": "Earning",
-		"depends_on_payment_days": 0,
-		"is_tax_applicable": 1,
-		"fieldname": "custom_spl"
-	},
-	{
-		"salary_component": "LH - Daily",
-		"salary_component_abbr": "LHD",
-		"type": "Earning",
-		"depends_on_payment_days": 0,
-		"is_tax_applicable": 0,
-		"fieldname": "custom_lh"
-	},
-	{
-		"salary_component": "Other - Daily",
-		"salary_component_abbr": "OTHD",
-		"type": "Earning",
-		"depends_on_payment_days": 0,
-		"is_tax_applicable": 1,
-		"fieldname": "custom_oth"
-	},
-	{
-		"salary_component": "CNC - Daily",
-		"salary_component_abbr": "CNCD",
-		"type": "Earning",
-		"depends_on_payment_days": 0,
-		"is_tax_applicable": 1,
-		"fieldname": "custom_cnc"
+		"fieldname": "custom_setter",
+		"label": "Setter Allowance"
 	},
 	{
 		"salary_component": "Provident Fund",
@@ -297,68 +232,5 @@
 		"is_tax_applicable": 0,
 		"fieldname": "custom_er_bonus",
 		"label": "Employer Bonus"
-	},
-	{
-		"salary_component": "Setter Allowance",
-		"salary_component_abbr": "SET",
-		"type": "Earning",
-		"depends_on_payment_days": 1,
-		"is_tax_applicable": 1,
-		"fieldname": "custom_setter",
-		"label": "Setter Allowance"
-	},
-	{
-		"salary_component": "House Rent Allowance - Daily",
-		"salary_component_abbr": "HRAD",
-		"type": "Earning",
-		"depends_on_payment_days": 0,
-		"is_tax_applicable": 1,
-		"fieldname": "custom_hra_rate",
-		"label": "Daily HRA Rate"
-	},
-	{
-		"salary_component": "Conveyance Allowance - Daily",
-		"salary_component_abbr": "CONVD",
-		"type": "Earning",
-		"depends_on_payment_days": 0,
-		"is_tax_applicable": 0,
-		"fieldname": "custom_conv_rate",
-		"label": "Daily Conveyance Rate"
-	},
-	{
-		"salary_component": "Medical Allowance - Daily",
-		"salary_component_abbr": "MEDD",
-		"type": "Earning",
-		"depends_on_payment_days": 0,
-		"is_tax_applicable": 0,
-		"fieldname": "custom_med_rate",
-		"label": "Daily Medical Rate"
-	},
-	{
-		"salary_component": "Telephone Allowance - Daily",
-		"salary_component_abbr": "TELD",
-		"type": "Earning",
-		"depends_on_payment_days": 0,
-		"is_tax_applicable": 1,
-		"fieldname": "custom_tel_rate",
-		"label": "Daily Telephone Rate"
-	},
-	{
-		"salary_component": "Attendance Allowance - Daily",
-		"salary_component_abbr": "ATTD",
-		"type": "Earning",
-		"depends_on_payment_days": 0,
-		"is_tax_applicable": 1,
-		"fieldname": "custom_att_rate",
-		"label": "Daily Attendance Rate"
-	},
-	{
-		"salary_component": "Setter Allowance - Daily",
-		"salary_component_abbr": "SETD",
-		"type": "Earning",
-		"depends_on_payment_days": 0,
-		"is_tax_applicable": 1,
-		"fieldname": "custom_setter_rate",
-		"label": "Daily Setter Rate"
 	}
 ]

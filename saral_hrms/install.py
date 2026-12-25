@@ -11,9 +11,7 @@ field of the assignment, not a child table. The flat fields are hidden on the fo
 the grids are the single place a user edits.
 
 `depends_on_payment_days` is fetched from the Salary Component into every structure
-row, so a row cannot override it. Heads that a worker structure multiplies by
-`payment_days` therefore need their own component with proration OFF — otherwise
-the formula result is prorated a second time.
+row, so a row cannot override it.
 """
 
 import json
@@ -40,7 +38,7 @@ DATA_FILE = "data/salary_components.json"
 # components treated as non-taxable when an entry does not say
 NON_TAXABLE = {
 	"Conveyance Allowance", "Medical Allowance", "Washing Allowance", "Heat Allowance",
-	"LH Allowance", "Washing - Daily", "Heat - Daily", "LH - Daily",
+	"Leading Head Allowance",
 }
 
 
