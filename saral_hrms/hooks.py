@@ -39,6 +39,10 @@ doctype_js = {
 	"Employee": "public/js/employee.js",
 }
 
+doctype_list_js = {
+	"Salary Structure": "public/js/salary_structure_list.js",
+}
+
 after_install = "saral_hrms.install.after_install"
 before_uninstall = "saral_hrms.install.before_uninstall"
 

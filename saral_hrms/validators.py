@@ -197,6 +197,21 @@ EMPLOYER_ROWS = [
 ]
 
 
+def _uses_daily_rates(structure):
+	"""Worker formulas multiply by payment_days and do not divide by total working days."""
+	if not structure:
+		return False
+	formulas = frappe.get_all(
+		"Salary Detail",
+		filters={"parent": structure, "parenttype": "Salary Structure", "parentfield": "earnings"},
+		pluck="formula",
+	)
+	return any(
+		formula and "payment_days" in formula and "total_working_days" not in formula
+		for formula in formulas
+	)
+
+
 def _assignment_for(doc):
 	"""Salary Slip has no salary_structure_assignment field — resolve it by date."""
 	name = doc.get("salary_structure_assignment")
@@ -226,9 +241,13 @@ def build_employer_contributions(doc, method=None):
 	values = frappe.db.get_value("Salary Structure Assignment", assignment, fields,
 	                             as_dict=True) or {}
 
+	# worker assignments store daily rates; the slip pays daily rate × days
+	daily = _uses_daily_rates(doc.get("salary_structure"))
 	rows = []
 	for component, fieldname in EMPLOYER_ROWS:
 		amount = flt(values.get(fieldname))
+		if daily:
+			amount *= flt(doc.payment_days)
 		if not amount:
 			continue
 		rows.append({
