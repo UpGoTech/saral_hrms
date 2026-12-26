@@ -1,8 +1,8 @@
 # Saral HRMS — salary components on the assignment
 
 Carry the per-employee **amount of every salary head on the Salary Structure
-Assignment**, so two Salary Structures (Staff, Worker) are enough for a whole
-company — instead of one structure per employee.
+Assignment**, so one Salary Structure is enough for a whole company — instead of
+one structure per employee.
 
 ## Why this works without patching payroll
 
@@ -22,7 +22,6 @@ Verified on Frappe HR v15:
 | Dec-2026 `custom_basic` 13,000 / `custom_da` 1,000 | Dec slip → 13,000 / 1,000 |
 | Jan-2027 `custom_basic` 15,000 / `custom_da` 1,200 (raise) | Jan slip → 15,000 / 1,200 |
 | the Jan assignment now exists | **Dec slip regenerated → still 13,000 / 1,000** |
-| `custom_basic_rate` 124.23 with `custom_basic_rate * payment_days` | 30 paid days → 3,726.90 |
 
 So effective dating, revisions and history come for free — the slip resolves the
 assignment valid on its `start_date`.
@@ -42,15 +41,15 @@ detects this and refuses to save the assignment.
 
 ## What gets installed
 
-- 20 Currency fields on Salary Structure Assignment:
-  `custom_basic`, `custom_basic_rate`, `custom_da`, `custom_da_rate`,
-  `custom_hra`, `custom_conv`, `custom_med`, `custom_tel`, `custom_edu`,
-  `custom_att`, `custom_wash`, `custom_oth`, `custom_heat`, `custom_cnc`,
-  `custom_spl`, `custom_lh`, `custom_pf`, `custom_esi`, `custom_pt`, `custom_it`
-- The matching Salary Components (`Basic - Monthly`, `Basic - Daily`,
-  `DA - Monthly`, `DA - Daily`, and the rest), idempotently.
-- Validation on the assignment: shadow-field clash, mixed daily/monthly regime,
-  component total vs `base`.
+- One hidden Currency field on Salary Structure Assignment per entry in
+  `saral_hrms/data/salary_components.json`.
+- The matching Salary Components, idempotently. Earnings: Basic, Dearness
+  Allowance, House Rent Allowance, Conveyance Allowance, Medical Allowance, Other
+  Allowance, Education Allowance, Variable Pay, Heat Allowance, Attendance
+  Allowance, Washing Allowance, Leading Head Allowance, CNC Allowance, Seniority
+  Allowance, Setter Allowance. Plus the employee deductions (PF, ESI, Professional
+  Tax, Income Tax) and the employer share heads.
+- Validation on the assignment: shadow-field clash, component total vs `base`.
 - Guard on the slip: if a structure is driven by these fields but the assignment
   is empty, the slip fails loudly instead of paying zero.
 
@@ -77,12 +76,8 @@ Assignment that the formula reads. A head whose amount is derived from other
 heads (bonus %, gratuity) leaves them out — its formula references the fields
 that already exist.
 
-**The file is a registry, not a to-do list.** Every entry defines a head and,
-optionally, the field it mirrors into; `"seed": true` is what asks for the
-component to be *created* on a new company. Entries without the key default to
-true, so appending an object is enough. The 34 heads that came from the BSIL
-migration ship with `"seed": false` — they are known to the app (mapping,
-validation, form layout) but are never created on a new company's behalf.
+Every entry in `salary_components.json` defines a head, optionally the field it
+mirrors into, and is created automatically if it does not already exist.
 
 Creation is skipped when a Salary Component of that name already exists, the same
 shape HRMS uses in `make_salary_components()`. It runs on install, on every
@@ -92,6 +87,10 @@ company creation or save, and once on an existing site through
 `depends_on_payment_days` must be `0` for a head whose formula already multiplies
 by `payment_days`, else the day count is applied twice. It is fetched from the
 component into every structure row, so it cannot be fixed per row.
+
+Removing an entry stops the app from creating it on new sites. It does not delete
+the component or its field on an existing site, because submitted slips may link
+to it.
 
 Do not use `fixtures = ["Salary Component"]`: it would re-import all components
 on every migrate and overwrite flags someone changed on the site.
@@ -114,7 +113,7 @@ Re-running the install is safe: fields and components are created only if missin
 ## After install
 
 ```python
-# 1. build the two structures for a company
+# 1. build the default structure for a company
 frappe.call("saral_hrms.api.create_default_structures",
             company="Your Company")
 
@@ -178,13 +177,6 @@ three list columns and renumbers the Custom Field `idx` values (Frappe renders
 custom fields in `idx` order — `insert_after` only sets `idx` when a field is
 first created).
 
-## Daily-rated workers
-
-`Basic - Daily` and `DA - Daily` use `custom_basic_rate * payment_days`, with
-`depends_on_payment_days = 0` on the component. That combination is exact —
-leaving payment-day proration **on** double-prorates the formula result
-(31/30 inflation was observed during testing).
-
 ## Notes for upgrades
 
 - Nothing depends on private Frappe/HRMS methods; the feature is a documented
@@ -192,4 +184,7 @@ leaving payment-day proration **on** double-prorates the formula result
   exposes `base` the same way).
 - The slip guard is the tripwire: if a future version stops exposing custom
   fields to formulas, payroll fails with a clear message instead of paying zero.
-- Uninstalling leaves the 20 fields in place on purpose — they hold live pay data.
+- Uninstalling leaves the component fields in place on purpose — they hold live pay data.
+- `saral_hrms.patches.v0_7_trim_salary_components` merges `Basic - Monthly` into
+  `Basic`, `DA - Monthly` into `Dearness Allowance`, and renames `LH Allowance` to
+  `Leading Head Allowance` on existing sites.

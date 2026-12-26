@@ -1,4 +1,4 @@
-"""Bulk helpers: build the two structures, load many assignments at once."""
+"""Bulk helpers: build the default structure, load many assignments at once."""
 
 import json
 
@@ -6,40 +6,23 @@ import frappe
 from frappe import _
 from frappe.utils import flt
 
-# (component, fieldname on the assignment, multiply by payment_days)
+# (component, fieldname on the assignment)
 STAFF_EARNINGS = [
-	("Basic - Monthly", "custom_basic", False),
-	("DA - Monthly", "custom_da", False),
-	("House Rent Allowance", "custom_hra", False),
-	("Conveyance Allowance", "custom_conv", False),
-	("Medical Allowance", "custom_med", False),
-	("Telephone Allowance", "custom_tel", False),
-	("Education Allowance", "custom_edu", False),
-	("Attendance Allowance", "custom_att", False),
-	("Washing Allowance", "custom_wash", False),
-	("Other Allowance", "custom_oth", False),
-	("Heat Allowance", "custom_heat", False),
-	("CNC Allowance", "custom_cnc", False),
-	("Special Allowance", "custom_spl", False),
-	("LH Allowance", "custom_lh", False),
-]
-
-# conveyance / medical / telephone / attendance stay monthly flats even for a
-# daily-rated worker; every other head here is a per-day rate
-WORKER_EARNINGS = [
-	("Basic - Daily", "custom_basic_rate", True),
-	("DA - Daily", "custom_da_rate", True),
-	("Conveyance Allowance", "custom_conv", False),
-	("Medical Allowance", "custom_med", False),
-	("Telephone Allowance", "custom_tel", False),
-	("Attendance Allowance", "custom_att", False),
-	("Washing - Daily", "custom_wash", True),
-	("Heat - Daily", "custom_heat", True),
-	("Education - Daily", "custom_edu", True),
-	("Special - Daily", "custom_spl", True),
-	("LH - Daily", "custom_lh", True),
-	("Other - Daily", "custom_oth", True),
-	("CNC - Daily", "custom_cnc", True),
+	("Basic", "custom_basic"),
+	("Dearness Allowance", "custom_da"),
+	("House Rent Allowance", "custom_hra"),
+	("Conveyance Allowance", "custom_conv"),
+	("Medical Allowance", "custom_med"),
+	("Other Allowance", "custom_oth"),
+	("Education Allowance", "custom_edu"),
+	("Variable Pay", "custom_vp"),
+	("Heat Allowance", "custom_heat"),
+	("Attendance Allowance", "custom_att"),
+	("Washing Allowance", "custom_wash"),
+	("Leading Head Allowance", "custom_lh"),
+	("CNC Allowance", "custom_cnc"),
+	("Seniority Allowance", "custom_sen"),
+	("Setter Allowance", "custom_setter"),
 ]
 
 DEDUCTIONS = [
@@ -61,11 +44,11 @@ EMPLOYER = [
 ]
 
 
-def _row(component, fieldname, daily=False):
+def _row(component, fieldname):
 	return {
 		"salary_component": component,
 		"amount_based_on_formula": 1,
-		"formula": f"{fieldname} * payment_days" if daily else fieldname,
+		"formula": fieldname,
 	}
 
 
@@ -74,67 +57,47 @@ def _needs_explicit_name(doctype):
 	return frappe.get_meta(doctype).autoname not in ("naming_series:", "hash")
 
 
-@frappe.whitelist()
-def create_default_structures(company, staff_name="Staff - Monthly", worker_name="Worker - Daily"):
-	"""Create the two structures that take every amount from the assignment."""
-	frappe.only_for(("System Manager", "HR Manager"))
-	result = []
-	currency = frappe.db.get_value("Company", company, "default_currency") or "INR"
-
-	plans = [
-		(staff_name, [_row(c, f) for c, f, _d in STAFF_EARNINGS],
-		 [_row(c, f) for c, f in DEDUCTIONS]),
-		(worker_name, [_row(c, f, d) for c, f, d in WORKER_EARNINGS],
-		 [_row(c, f) for c, f in DEDUCTIONS]),
-	]
-
-	for name, earnings, deductions in plans:
-		if frappe.db.exists("Salary Structure", name):
-			result.append({"structure": name, "action": "exists"})
-			continue
-		doc = frappe.get_doc({
-			"doctype": "Salary Structure",
-			"company": company,
-			"currency": currency,
-			"payroll_frequency": "Monthly",
-			"is_active": "Yes",
-			"is_default": "No",
-			"earnings": earnings,
-			"deductions": deductions,
-			"employer_contributions": [_row(c, f) for c, f in EMPLOYER],
-		})
-		if _needs_explicit_name("Salary Structure"):
-			doc.name = name
-		doc.insert(ignore_permissions=True)
-		doc.submit()
-		result.append({"structure": doc.name, "action": "created",
-		               "earnings": len(earnings), "deductions": len(deductions)})
-
-	frappe.db.commit()
-	return result
-
-
-@frappe.whitelist()
-def rebuild_structure(structure, company, worker=False):
-	"""Delete and recreate one of the default structures (after a definition change)."""
-	frappe.only_for(("System Manager", "HR Manager"))
-	if frappe.db.exists("Salary Structure", structure):
-		frappe.delete_doc("Salary Structure", structure, force=1, ignore_permissions=True)
-	plans = {False: [_row(c, f) for c, f, _d in STAFF_EARNINGS],
-	         True: [_row(c, f, d) for c, f, d in WORKER_EARNINGS]}
-	doc = frappe.get_doc({
-		"doctype": "Salary Structure", "company": company,
+def _structure(company):
+	return frappe.get_doc({
+		"doctype": "Salary Structure",
+		"company": company,
 		"currency": frappe.db.get_value("Company", company, "default_currency") or "INR",
-		"payroll_frequency": "Monthly", "is_active": "Yes", "is_default": "No",
-		"earnings": plans[bool(worker)],
+		"payroll_frequency": "Monthly",
+		"is_active": "Yes",
+		"is_default": "No",
+		"earnings": [_row(c, f) for c, f in STAFF_EARNINGS],
 		"deductions": [_row(c, f) for c, f in DEDUCTIONS],
 		"employer_contributions": [_row(c, f) for c, f in EMPLOYER],
 	})
+
+
+@frappe.whitelist(methods=["POST"])
+def create_default_structures(company: str, staff_name: str = "Staff - Monthly"):
+	"""Create the structure that takes every amount from the assignment."""
+	frappe.only_for(("System Manager", "HR Manager"))
+	if frappe.db.exists("Salary Structure", staff_name):
+		return [{"structure": staff_name, "action": "exists"}]
+
+	doc = _structure(company)
+	if _needs_explicit_name("Salary Structure"):
+		doc.name = staff_name
+	doc.insert(ignore_permissions=True)
+	doc.submit()
+	return [{"structure": doc.name, "action": "created",
+	         "earnings": len(doc.earnings), "deductions": len(doc.deductions)}]
+
+
+@frappe.whitelist(methods=["POST"])
+def rebuild_structure(structure: str, company: str):
+	"""Delete and recreate the default structure (after a definition change)."""
+	frappe.only_for(("System Manager", "HR Manager"))
+	if frappe.db.exists("Salary Structure", structure):
+		frappe.delete_doc("Salary Structure", structure, force=1, ignore_permissions=True)
+	doc = _structure(company)
 	if _needs_explicit_name("Salary Structure"):
 		doc.name = structure
 	doc.insert(ignore_permissions=True)
 	doc.submit()
-	frappe.db.commit()
 	return {"structure": doc.name, "action": "rebuilt"}
 
 
