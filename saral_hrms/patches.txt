@@ -7,3 +7,4 @@ saral_hrms.patches.v0_4_employee_aadhar_personal
 saral_hrms.patches.v0_5_aadhar_grouped_format
 saral_hrms.patches.v0_6_salary_component_seed
 saral_hrms.patches.v0_7_trim_salary_components
+saral_hrms.patches.v0_8_daily_rate_proration

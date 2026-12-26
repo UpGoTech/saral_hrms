@@ -3,7 +3,7 @@
 		"salary_component": "Basic",
 		"salary_component_abbr": "B",
 		"type": "Earning",
-		"depends_on_payment_days": 1,
+		"depends_on_payment_days": 0,
 		"is_tax_applicable": 1,
 		"fieldname": "custom_basic",
 		"label": "Basic"
@@ -12,7 +12,7 @@
 		"salary_component": "Dearness Allowance",
 		"salary_component_abbr": "DA",
 		"type": "Earning",
-		"depends_on_payment_days": 1,
+		"depends_on_payment_days": 0,
 		"is_tax_applicable": 1,
 		"fieldname": "custom_da",
 		"label": "Dearness Allowance"
@@ -21,7 +21,7 @@
 		"salary_component": "House Rent Allowance",
 		"salary_component_abbr": "HRA",
 		"type": "Earning",
-		"depends_on_payment_days": 1,
+		"depends_on_payment_days": 0,
 		"is_tax_applicable": 1,
 		"fieldname": "custom_hra",
 		"label": "House Rent Allowance"
@@ -30,7 +30,7 @@
 		"salary_component": "Conveyance Allowance",
 		"salary_component_abbr": "CONV",
 		"type": "Earning",
-		"depends_on_payment_days": 1,
+		"depends_on_payment_days": 0,
 		"is_tax_applicable": 0,
 		"fieldname": "custom_conv",
 		"label": "Conveyance Allowance"
@@ -39,7 +39,7 @@
 		"salary_component": "Medical Allowance",
 		"salary_component_abbr": "MED",
 		"type": "Earning",
-		"depends_on_payment_days": 1,
+		"depends_on_payment_days": 0,
 		"is_tax_applicable": 0,
 		"fieldname": "custom_med",
 		"label": "Medical Allowance"
@@ -48,7 +48,7 @@
 		"salary_component": "Other Allowance",
 		"salary_component_abbr": "OTH",
 		"type": "Earning",
-		"depends_on_payment_days": 1,
+		"depends_on_payment_days": 0,
 		"is_tax_applicable": 1,
 		"fieldname": "custom_oth",
 		"label": "Other Allowance"
@@ -75,7 +75,7 @@
 		"salary_component": "Heat Allowance",
 		"salary_component_abbr": "HEAT",
 		"type": "Earning",
-		"depends_on_payment_days": 1,
+		"depends_on_payment_days": 0,
 		"is_tax_applicable": 0,
 		"fieldname": "custom_heat",
 		"label": "Heat Allowance"
@@ -84,7 +84,7 @@
 		"salary_component": "Attendance Allowance",
 		"salary_component_abbr": "ATT",
 		"type": "Earning",
-		"depends_on_payment_days": 1,
+		"depends_on_payment_days": 0,
 		"is_tax_applicable": 1,
 		"fieldname": "custom_att",
 		"label": "Attendance Allowance"
@@ -93,7 +93,7 @@
 		"salary_component": "Washing Allowance",
 		"salary_component_abbr": "WASH",
 		"type": "Earning",
-		"depends_on_payment_days": 1,
+		"depends_on_payment_days": 0,
 		"is_tax_applicable": 0,
 		"fieldname": "custom_wash",
 		"label": "Washing Allowance"
@@ -102,7 +102,7 @@
 		"salary_component": "Leading Head Allowance",
 		"salary_component_abbr": "LH",
 		"type": "Earning",
-		"depends_on_payment_days": 1,
+		"depends_on_payment_days": 0,
 		"is_tax_applicable": 0,
 		"fieldname": "custom_lh",
 		"label": "Leading Head Allowance"
@@ -111,7 +111,7 @@
 		"salary_component": "CNC Allowance",
 		"salary_component_abbr": "CNC",
 		"type": "Earning",
-		"depends_on_payment_days": 1,
+		"depends_on_payment_days": 0,
 		"is_tax_applicable": 1,
 		"fieldname": "custom_cnc",
 		"label": "CNC Allowance"
@@ -120,7 +120,7 @@
 		"salary_component": "Seniority Allowance",
 		"salary_component_abbr": "SEN",
 		"type": "Earning",
-		"depends_on_payment_days": 1,
+		"depends_on_payment_days": 0,
 		"is_tax_applicable": 1,
 		"fieldname": "custom_sen",
 		"label": "Seniority Allowance"
@@ -129,7 +129,7 @@
 		"salary_component": "Setter Allowance",
 		"salary_component_abbr": "SET",
 		"type": "Earning",
-		"depends_on_payment_days": 1,
+		"depends_on_payment_days": 0,
 		"is_tax_applicable": 1,
 		"fieldname": "custom_setter",
 		"label": "Setter Allowance"
@@ -138,7 +138,7 @@
 		"salary_component": "Provident Fund",
 		"salary_component_abbr": "PF",
 		"type": "Deduction",
-		"depends_on_payment_days": 1,
+		"depends_on_payment_days": 0,
 		"is_tax_applicable": 0,
 		"fieldname": "custom_pf",
 		"label": "Provident Fund"
@@ -156,7 +156,7 @@
 		"salary_component": "Professional Tax",
 		"salary_component_abbr": "PT",
 		"type": "Deduction",
-		"depends_on_payment_days": 1,
+		"depends_on_payment_days": 0,
 		"is_tax_applicable": 0,
 		"fieldname": "custom_pt",
 		"label": "Professional Tax"
@@ -165,7 +165,7 @@
 		"salary_component": "Income Tax",
 		"salary_component_abbr": "IT",
 		"type": "Deduction",
-		"depends_on_payment_days": 1,
+		"depends_on_payment_days": 0,
 		"is_tax_applicable": 0,
 		"fieldname": "custom_it",
 		"label": "Income Tax"

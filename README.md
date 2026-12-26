@@ -112,15 +112,21 @@ Re-running the install is safe: fields and components are created only if missin
 
 ## After install
 
+On the Salary Structure list, **Create Default Structures** asks for the company
+and creates `Staff - Monthly - BSIL` and `Workers - Daily - BSIL` when the
+company abbreviation is `BSIL`. Both are monthly payroll. Staff assignment
+amounts are monthly. Worker assignment amounts are daily rates. Each worker
+formula multiplies by `payment_days`.
+
 ```python
-# 1. build the default structure for a company
+# 1. build the default structures for a company
 frappe.call("saral_hrms.api.create_default_structures",
             company="Your Company")
 
 # 2. load assignments in bulk (values land on the assignment, not the structure)
 frappe.call("saral_hrms.api.bulk_set_components", rows=[
     {"employee": "HR-EMP-00001", "from_date": "2026-12-01",
-     "salary_structure": "Staff - Monthly", "base": 21500,
+     "salary_structure": "Staff - Monthly - BSIL", "base": 21500,
      "components": {"custom_basic": 13000, "custom_da": 1000,
                     "custom_hra": 5000, "custom_conv": 1600, "custom_pt": 200}},
 ])
