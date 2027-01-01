@@ -169,6 +169,29 @@ class TestDefaultStructures(IntegrationTestCase):
 		esi = next(row.amount for row in slip.deductions if row.salary_component == "Employee State Insurance")
 		self.assertEqual(esi, math.ceil(flt(earned * 0.0075, 2)))
 
+	def test_assignment_ctc_includes_employer_heads(self):
+		create_default_structures(self.company)
+		employee = _make_employee("Staff Ctc", self.company)
+		_assign(
+			employee,
+			self.staff,
+			self.company,
+			base=20000,
+			custom_basic=15000,
+			custom_da=5000,
+			custom_pf_category="Limited PF",
+			custom_esi_applicable=1,
+		)
+		heads = {
+			row.salary_component: row.default_amount
+			for row in frappe.get_doc("Salary Structure Assignment", {"employee": employee})
+			.get_evaluated_components()
+			.employer_contributions
+		}
+		self.assertEqual(heads["Employer ESIC"], 650)
+		self.assertEqual(heads["Employer Gratuity"], round(20000 / 312 * 15))
+		self.assertGreater(heads["Employer PF"], 0)
+
 
 def _drop_payroll_docs(company):
 	employees = frappe.get_all(
