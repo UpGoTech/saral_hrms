@@ -35,6 +35,9 @@ doc_events = {
 # the statutory heads are set from Statutory Settings when the slip is calculated
 extend_doctype_class = {
 	"Salary Slip": ["saral_hrms.salary_slip.StatutorySalarySlip"],
+	"Salary Structure Assignment": [
+		"saral_hrms.salary_structure_assignment.StatutoryAssignment"
+	],
 }
 
 # picking a Salary Structure fills the grids with that structure's components

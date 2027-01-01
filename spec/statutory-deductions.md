@@ -18,8 +18,8 @@ Each salary slip calculates these heads from a settings page:
 | Employer EPS | Employer | 8.33% of Basic + DA, capped at the wage ceiling |
 | Employer EDLI | Employer | 0.5% of PF wage |
 | Employer PF Admin | Employer | 0.5% of PF wage |
-| Employee State Insurance | Employee | 0.75% of gross, rounded up |
-| Employer ESIC | Employer | 3.25% of gross, rounded up |
+| Employee State Insurance | Employee | 0.75% of Basic + DA, rounded up |
+| Employer ESIC | Employer | 3.25% of Basic + DA, rounded up |
 | Professional Tax | Employee | Maharashtra slab by gender and gross. February has its own amount |
 | Labour Welfare Fund | Employee | Maharashtra slab by gross, in the months set on the slab (June, December) |
 | Employer Labour Welfare Fund | Employer | Same slab, employer amount |
@@ -47,7 +47,7 @@ to Employer PF.
 ### ESI
 
 The assignment has a checkbox `ESI Applicable`. ESI applies only when it is
-checked and the slip gross is not above the ESI wage threshold (21,000 today).
+checked and Basic + DA is not above the ESI wage threshold (21,000 today).
 
 ### Settings
 
