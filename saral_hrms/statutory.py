@@ -80,14 +80,14 @@ def _pf(settings, on, basic_da, category):
 	}
 
 
-def _esi(settings, on, gross):
+def _esi(settings, on, wage):
 	rate = _required(settings.esi_rates, on, _("ESI rate"))
-	if gross > flt(rate.wage_threshold):
+	if wage > flt(rate.wage_threshold):
 		return {}
 	# flt first: 20000 * 0.75 / 100 is 150.00000000000003 and would round up to 151
 	return {
-		ESI: ceil(flt(gross * flt(rate.employee_rate) / 100, 2)),
-		ER_ESI: ceil(flt(gross * flt(rate.employer_rate) / 100, 2)),
+		ESI: ceil(flt(wage * flt(rate.employee_rate) / 100, 2)),
+		ER_ESI: ceil(flt(wage * flt(rate.employer_rate) / 100, 2)),
 	}
 
 
@@ -141,7 +141,7 @@ def calculate(
 	if pf_category in (LIMITED_PF, FULL_PF):
 		amounts.update(_pf(settings, on, flt(basic_da), pf_category))
 	if esi_applicable:
-		amounts.update(_esi(settings, on, flt(gross)))
+		amounts.update(_esi(settings, on, flt(basic_da)))
 	amounts.update(_pt(settings, on, flt(gross), gender))
 	amounts.update(_lwf(settings, on, flt(gross)))
 	return {head: amount for head, amount in amounts.items() if amount}

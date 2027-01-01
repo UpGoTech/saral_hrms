@@ -28,6 +28,7 @@ def validate_assignment(doc, method=None):
 	"""
 	_guard_shadow_fields()
 	sync_grids(doc)
+	set_employer_estimate(doc)
 	_check_total_vs_base(doc)
 
 
@@ -108,6 +109,40 @@ def populate_from_fields(doc):
 			                      doc.get(fieldname) if fieldname else 0, cache))
 		doc.set(table, rows)
 
+	recalc_percent(doc)
+
+
+WORKER_DAYS_PER_MONTH = 26
+
+
+def set_employer_estimate(doc):
+	"""Fill the Employer Share grid with a monthly estimate, so the assignment shows the
+	employer cost. The slip calculates the real amounts; a worker's daily rate is
+	taken for WORKER_DAYS_PER_MONTH paid days."""
+	if not doc.get("salary_structure") or not doc.get("employee"):
+		return
+	structure = frappe.get_cached_doc("Salary Structure", doc.salary_structure)
+	days = WORKER_DAYS_PER_MONTH if _uses_daily_rates(doc.salary_structure) else 1
+
+	earnings = {r.get("salary_component"): flt(r.get("amount")) * days
+	            for r in doc.get("custom_earnings") or []}
+	amounts = statutory.calculate(
+		frappe.get_cached_doc("Statutory Settings"),
+		doc.from_date,
+		basic_da=earnings.get(statutory.BASIC, 0) + earnings.get(statutory.DEARNESS, 0),
+		gross=sum(earnings.values()),
+		gender=frappe.db.get_value("Employee", doc.employee, "gender"),
+		pf_category=doc.get("custom_pf_category"),
+		esi_applicable=doc.get("custom_esi_applicable"),
+		bonus_choice=doc.get("custom_bonus_applicable"),
+		is_worker=days > 1,
+	)
+
+	cache = {}
+	doc.set("custom_employer_share", [
+		_grid_row(ER, row.salary_component, amounts.get(row.salary_component, 0), cache)
+		for row in structure.employer_contributions
+	])
 	recalc_percent(doc)
 
 

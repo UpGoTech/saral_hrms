@@ -12,3 +12,4 @@ saral_hrms.patches.v0_9_statutory_deductions
 saral_hrms.patches.v0_10_lwf_2024_rates
 saral_hrms.patches.v0_11_bonus_gratuity_settings
 saral_hrms.patches.v0_12_payroll_sidebar_settings
+saral_hrms.patches.v0_13_employer_share_estimate

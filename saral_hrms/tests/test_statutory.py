@@ -46,11 +46,11 @@ class TestStatutory(IntegrationTestCase):
 		self.assertEqual(statutory.calculate(settings, "2027-04-30", **args)[statutory.PF], 3600)
 
 	def test_esi_rounds_up_and_stops_above_the_threshold(self):
-		amounts = _calc(esi_applicable=1, gross=20000)
+		amounts = _calc(esi_applicable=1, basic_da=20000)
 		self.assertEqual(amounts[statutory.ESI], 150)
 		self.assertEqual(amounts[statutory.ER_ESI], 650)
-		self.assertNotIn(statutory.ESI, _calc(esi_applicable=1, gross=21001))
-		self.assertNotIn(statutory.ESI, _calc(esi_applicable=0, gross=20000))
+		self.assertNotIn(statutory.ESI, _calc(esi_applicable=1, basic_da=21001))
+		self.assertNotIn(statutory.ESI, _calc(esi_applicable=0, basic_da=20000))
 
 	def test_maharashtra_pt_by_gender_and_february(self):
 		self.assertNotIn(statutory.PT, _calc(gross=7500))
