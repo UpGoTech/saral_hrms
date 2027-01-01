@@ -1,3 +1,5 @@
+import math
+
 import frappe
 from frappe.tests import IntegrationTestCase
 from frappe.utils import flt, get_first_day, get_last_day, getdate, today
@@ -70,8 +72,18 @@ class TestDefaultStructures(IntegrationTestCase):
 		)
 		self.assertEqual(staff.earnings[0].formula, "custom_basic * payment_days / total_working_days if total_working_days else 0")
 		self.assertEqual(worker.earnings[0].formula, "custom_basic * payment_days")
-		self.assertEqual(staff.deductions[1].formula, "custom_esi")
-		self.assertEqual(worker.deductions[0].formula, "custom_pf * payment_days")
+		self.assertEqual(staff.deductions[1].formula, "0")
+		self.assertEqual(worker.deductions[0].formula, "0")
+		self.assertEqual(
+			[row.salary_component for row in staff.deductions],
+			[
+				"Provident Fund",
+				"Employee State Insurance",
+				"Professional Tax",
+				"Labour Welfare Fund",
+				"Income Tax",
+			],
+		)
 
 		again = create_default_structures(self.company)
 		self.assertEqual([row["action"] for row in again], ["exists", "exists"])
@@ -102,13 +114,18 @@ class TestDefaultStructures(IntegrationTestCase):
 			self.company,
 			base=13200,
 			custom_basic=13000,
-			custom_esi=200,
+			custom_esi_applicable=1,
 		)
 		slip = _slip(employee, self.staff)
 
 		self.assertEqual(slip.earnings[0].amount, 13000)
 		esi = next(row.amount for row in slip.deductions if row.salary_component == "Employee State Insurance")
-		self.assertEqual(esi, 200)
+		self.assertEqual(esi, 98)
+		pt = next(row.amount for row in slip.deductions if row.salary_component == "Professional Tax")
+		self.assertEqual(pt, 200)
+		self.assertFalse(
+			any(row.salary_component == "Provident Fund" for row in slip.deductions)
+		)
 
 	def test_worker_daily_rate_times_payment_days(self):
 		create_default_structures(self.company)
@@ -119,20 +136,20 @@ class TestDefaultStructures(IntegrationTestCase):
 			self.company,
 			base=540,
 			custom_basic=500,
-			custom_pf=40,
-			custom_er_pf=50,
+			custom_pf_category="Full PF",
 		)
 		slip = _slip(employee, self.worker)
 
-		self.assertEqual(slip.earnings[0].amount, 500 * slip.payment_days)
+		basic = 500 * slip.payment_days
+		self.assertEqual(slip.earnings[0].amount, basic)
 		pf = next(row.amount for row in slip.deductions if row.salary_component == "Provident Fund")
-		self.assertEqual(pf, 40 * slip.payment_days)
-		er_pf = next(
-			row.amount for row in slip.employer_contributions if row.salary_component == "Employer PF"
-		)
-		self.assertEqual(er_pf, 50 * slip.payment_days)
+		self.assertEqual(pf, round(basic * 0.12))
+		employer = {row.salary_component: row.amount for row in slip.employer_contributions}
+		self.assertIn("Employer PF", employer)
+		self.assertEqual(employer["Employer Bonus"], round(basic * 0.2))
+		self.assertEqual(employer["Employer Gratuity"], round(basic / 312 * 15))
 
-	def test_staff_esi_stays_full_when_days_are_unpaid(self):
+	def test_staff_esi_follows_earned_gross_when_days_are_unpaid(self):
 		create_default_structures(self.company)
 		employee = _make_employee("Staff Lwp", self.company)
 		_assign(
@@ -141,18 +158,16 @@ class TestDefaultStructures(IntegrationTestCase):
 			self.company,
 			base=13200,
 			custom_basic=13000,
-			custom_esi=200,
+			custom_esi_applicable=1,
 		)
 		_mark_unpaid_day(employee, self.company)
 		slip = _slip(employee, self.staff)
 
 		self.assertLess(slip.payment_days, slip.total_working_days)
-		self.assertEqual(
-			flt(slip.earnings[0].amount, 2),
-			flt(13000 * slip.payment_days / slip.total_working_days, 2),
-		)
+		earned = flt(13000 * slip.payment_days / slip.total_working_days, 2)
+		self.assertEqual(flt(slip.earnings[0].amount, 2), earned)
 		esi = next(row.amount for row in slip.deductions if row.salary_component == "Employee State Insurance")
-		self.assertEqual(esi, 200)
+		self.assertEqual(esi, math.ceil(flt(earned * 0.0075, 2)))
 
 
 def _drop_payroll_docs(company):

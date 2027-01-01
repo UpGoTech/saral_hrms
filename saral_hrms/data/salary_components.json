@@ -232,5 +232,19 @@
 		"is_tax_applicable": 0,
 		"fieldname": "custom_er_bonus",
 		"label": "Employer Bonus"
+	},
+	{
+		"salary_component": "Labour Welfare Fund",
+		"salary_component_abbr": "LWF",
+		"type": "Deduction",
+		"depends_on_payment_days": 0,
+		"is_tax_applicable": 0
+	},
+	{
+		"salary_component": "Employer Labour Welfare Fund",
+		"salary_component_abbr": "EMPR-LWF",
+		"type": "Deduction",
+		"depends_on_payment_days": 0,
+		"is_tax_applicable": 0
 	}
 ]

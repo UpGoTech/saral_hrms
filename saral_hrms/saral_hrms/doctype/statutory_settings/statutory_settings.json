@@ -1,0 +1,110 @@
+{
+ "creation": "2026-12-31 00:00:00",
+ "modified": "2026-12-31 00:00:00",
+ "modified_by": "Administrator",
+ "owner": "Administrator",
+ "module": "Saral HRMS",
+ "engine": "InnoDB",
+ "docstatus": 0,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "doctype": "DocType",
+ "name": "Statutory Settings",
+ "issingle": 1,
+ "field_order": [
+  "pf_rates_tab",
+  "pf_rates",
+  "esi_rates_tab",
+  "esi_rates",
+  "pt_slabs_tab",
+  "pt_slabs",
+  "lwf_slabs_tab",
+  "lwf_slabs",
+  "bonus_rates_tab",
+  "bonus_rates",
+  "gratuity_rates_tab",
+  "gratuity_rates"
+ ],
+ "fields": [
+  {
+   "fieldname": "pf_rates_tab",
+   "label": "PF Rates",
+   "fieldtype": "Tab Break"
+  },
+  {
+   "fieldname": "pf_rates",
+   "label": "PF Rates",
+   "fieldtype": "Table",
+   "options": "Statutory PF Rate"
+  },
+  {
+   "fieldname": "esi_rates_tab",
+   "label": "ESI Rates",
+   "fieldtype": "Tab Break"
+  },
+  {
+   "fieldname": "esi_rates",
+   "label": "ESI Rates",
+   "fieldtype": "Table",
+   "options": "Statutory ESI Rate"
+  },
+  {
+   "fieldname": "pt_slabs_tab",
+   "label": "PT Slabs (Maharashtra)",
+   "fieldtype": "Tab Break"
+  },
+  {
+   "fieldname": "pt_slabs",
+   "label": "PT Slabs (Maharashtra)",
+   "fieldtype": "Table",
+   "options": "Statutory PT Slab"
+  },
+  {
+   "fieldname": "lwf_slabs_tab",
+   "label": "LWF Slabs (Maharashtra)",
+   "fieldtype": "Tab Break"
+  },
+  {
+   "fieldname": "lwf_slabs",
+   "label": "LWF Slabs (Maharashtra)",
+   "fieldtype": "Table",
+   "options": "Statutory LWF Slab"
+  },
+  {
+   "fieldname": "bonus_rates_tab",
+   "label": "Bonus",
+   "fieldtype": "Tab Break"
+  },
+  {
+   "fieldname": "bonus_rates",
+   "label": "Bonus",
+   "fieldtype": "Table",
+   "options": "Statutory Bonus Rate"
+  },
+  {
+   "fieldname": "gratuity_rates_tab",
+   "label": "Gratuity",
+   "fieldtype": "Tab Break"
+  },
+  {
+   "fieldname": "gratuity_rates",
+   "label": "Gratuity",
+   "fieldtype": "Table",
+   "options": "Statutory Gratuity Rate"
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1
+  },
+  {
+   "role": "HR Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1
+  }
+ ]
+}

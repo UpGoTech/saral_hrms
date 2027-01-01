@@ -6,6 +6,8 @@ import frappe
 from frappe import _
 from frappe.utils import flt
 
+from saral_hrms import statutory
+
 STAFF_NAME = "Staff - Monthly"
 WORKER_NAME = "Workers - Daily"
 
@@ -41,6 +43,7 @@ DEDUCTIONS = [
 	("Provident Fund", "custom_pf"),
 	("Employee State Insurance", "custom_esi"),
 	("Professional Tax", "custom_pt"),
+	("Labour Welfare Fund", "custom_lwf"),
 	("Income Tax", "custom_it"),
 ]
 
@@ -51,6 +54,7 @@ EMPLOYER = [
 	("Employer EDLI", "custom_er_edli"),
 	("Employer PF Admin", "custom_er_admin"),
 	("Employer ESIC", "custom_er_esi"),
+	("Employer Labour Welfare Fund", "custom_er_lwf"),
 	("Employer Gratuity", "custom_er_gratuity"),
 	("Employer Bonus", "custom_er_bonus"),
 ]
@@ -59,10 +63,14 @@ EMPLOYER = [
 # from depends_on_payment_days. Every other head is shared with the worker
 # structure, whose formulas already multiply by payment_days.
 STAFF_PRORATED_BY_HRMS = {"Education Allowance", "Variable Pay"}
+# amounts come from Statutory Settings when the slip is calculated (salary_slip.py)
+STATUTORY_FORMULA = "0"
 STAFF_UNPRORATED = {"Employee State Insurance"} | {c for c, _f in EMPLOYER}
 
 
 def _row(component, formula):
+	if component in statutory.DEDUCTIONS or component in statutory.EMPLOYER:
+		formula = STATUTORY_FORMULA
 	return {
 		"salary_component": component,
 		"amount_based_on_formula": 1,

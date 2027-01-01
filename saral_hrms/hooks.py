@@ -20,7 +20,6 @@ doc_events = {
 	},
 	"Salary Slip": {
 		"validate": "saral_hrms.validators.guard_salary_slip",
-		"before_save": "saral_hrms.validators.build_employer_contributions",
 	},
 	"Employee": {
 		"validate": "saral_hrms.validators.validate_employee",
@@ -31,6 +30,11 @@ doc_events = {
 		"after_insert": "saral_hrms.install.make_components_for_company",
 		"on_update": "saral_hrms.install.make_components_for_company",
 	},
+}
+
+# the statutory heads are set from Statutory Settings when the slip is calculated
+extend_doctype_class = {
+	"Salary Slip": ["saral_hrms.salary_slip.StatutorySalarySlip"],
 }
 
 # picking a Salary Structure fills the grids with that structure's components
@@ -44,6 +48,7 @@ doctype_list_js = {
 }
 
 after_install = "saral_hrms.install.after_install"
+after_migrate = "saral_hrms.install.add_settings_to_payroll_sidebar"
 before_uninstall = "saral_hrms.install.before_uninstall"
 
 fixtures = []

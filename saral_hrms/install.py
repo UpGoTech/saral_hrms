@@ -201,8 +201,22 @@ def create_employee_fields():
 # for Abbr / Depends on payment days / Do not include in total, so those stay on
 # the row as data (see grid_fields) and only three columns are listed.
 LAYOUT_FIELDS = [
-	{"fieldname": "custom_earnings_section", "label": "Earning and Deduction",
+	{"fieldname": "custom_statutory_section", "label": "Statutory",
 	 "fieldtype": "Section Break", "insert_after": "base"},
+	{"fieldname": "custom_pf_category", "label": "PF Category", "fieldtype": "Select",
+	 "options": "No PF\nLimited PF\nFull PF", "default": "No PF",
+	 "insert_after": "custom_statutory_section",
+	 "description": "Limited PF: 12% of Basic + DA up to the wage ceiling. Full PF: 12% of all Basic + DA."},
+	{"fieldname": "custom_statutory_column", "fieldtype": "Column Break",
+	 "insert_after": "custom_pf_category"},
+	{"fieldname": "custom_esi_applicable", "label": "ESI Applicable", "fieldtype": "Check",
+	 "insert_after": "custom_statutory_column",
+	 "description": "ESI is deducted while gross is within the ESI wage threshold."},
+	{"fieldname": "custom_bonus_applicable", "label": "Bonus Applicable", "fieldtype": "Select",
+	 "options": "\nYes\nNo", "insert_after": "custom_esi_applicable",
+	 "description": "Blank: Yes for a daily-rate worker structure, No for a monthly staff structure."},
+	{"fieldname": "custom_earnings_section", "label": "Earning and Deduction",
+	 "fieldtype": "Section Break", "insert_after": "custom_bonus_applicable"},
 	{"fieldname": "custom_earnings", "label": "Earnings", "fieldtype": "Table",
 	 "options": EARN, "insert_after": "custom_earnings_section"},
 	{"fieldname": "custom_earnings_total", "fieldtype": "HTML",
@@ -253,6 +267,68 @@ def apply_field_order():
 	frappe.clear_cache(doctype="Salary Structure Assignment")
 
 
+SEED_SINCE = "2000-01-01"
+
+
+def _slab(**row):
+	return {"effective_from": SEED_SINCE, "from_amount": 0, "to_amount": 0, **row}
+
+
+SEED_ROWS = {
+	"pf_rates": [
+		{"effective_from": "2014-09-01", "wage_ceiling": 15000, "employee_rate": 12,
+		 "eps_rate": 8.33, "edli_rate": 0.5, "admin_rate": 0.5},
+		{"effective_from": "2026-09-17", "wage_ceiling": 25000, "employee_rate": 12,
+		 "eps_rate": 8.33, "edli_rate": 0.5, "admin_rate": 0.5},
+	],
+	"esi_rates": [
+		{"effective_from": "2019-07-01", "wage_threshold": 21000,
+		 "employee_rate": 0.75, "employer_rate": 3.25},
+	],
+	"pt_slabs": [
+		_slab(gender="Male", to_amount=7500, monthly_amount=0, february_amount=0),
+		_slab(gender="Male", from_amount=7500, to_amount=10000, monthly_amount=175, february_amount=175),
+		_slab(gender="Male", from_amount=10000, monthly_amount=200, february_amount=300),
+		_slab(gender="Female", to_amount=25000, monthly_amount=0, february_amount=0),
+		_slab(gender="Female", from_amount=25000, monthly_amount=200, february_amount=300),
+	],
+	# Maharashtra Act 25 of 2024: flat half-yearly amount, whatever the wage. The
+	# 2000 set is what applied before and keeps older slips right.
+	"bonus_rates": [
+		{"effective_from": SEED_SINCE, "staff_amount": 3900, "worker_rate": 20},
+	],
+	"gratuity_rates": [
+		{"effective_from": SEED_SINCE, "divisor": 312, "days": 15},
+	],
+	"lwf_slabs": [
+		*[
+			_slab(month=month, **amounts)
+			for month in ("June", "December")
+			for amounts in (
+				{"to_amount": 3000, "employee_amount": 6, "employer_amount": 18},
+				{"from_amount": 3000, "employee_amount": 12, "employer_amount": 36},
+			)
+		],
+		*[
+			_slab(effective_from="2024-03-18", month=month, employee_amount=25, employer_amount=75)
+			for month in ("June", "December")
+		],
+	],
+}
+
+
+def seed_statutory_settings():
+	"""Add the seed rows whose effective date a table does not have yet, so rates a
+	user has entered or edited are never touched."""
+	settings = frappe.get_doc("Statutory Settings")
+	for table, rows in SEED_ROWS.items():
+		have = {str(row.effective_from) for row in settings.get(table)}
+		for row in rows:
+			if row["effective_from"] not in have:
+				settings.append(table, row)
+	settings.save(ignore_permissions=True)
+
+
 def after_install():
 	create_grid_doctypes()
 	sync_grid_columns()
@@ -260,6 +336,8 @@ def after_install():
 	apply_field_order()
 	create_employee_fields()
 	create_components()
+	seed_statutory_settings()
+	add_settings_to_payroll_sidebar()
 	frappe.db.commit()
 	print("saral_hrms: grids, fields and components ready")
 
@@ -286,7 +364,6 @@ def make_components_for_company(doc=None, method=None):
 	create_fields()
 	apply_field_order()
 	create_components()
-
 
 def create_fields():
 	create_custom_fields(field_defs(), ignore_validate=True)
@@ -334,3 +411,36 @@ def before_uninstall():
 		title="Saral HRMS",
 		indicator="orange",
 	)
+
+
+# ---------------------------------------------------------------- Payroll sidebar
+
+def add_settings_to_payroll_sidebar():
+	"""Put Statutory Settings in the Payroll sidebar, in Setup below Salary Structure.
+
+	The Payroll sidebar belongs to HRMS, so this is a site-wide customization layer
+	rather than an edit of HRMS's file. Idempotent, and run after every migrate in
+	case the layer was reset.
+	"""
+	from frappe.desk.doctype.custom_sidebar.custom_sidebar import (
+		get_site_sidebar_layer,
+		save_site_sidebar,
+	)
+
+	if not frappe.db.exists("Sidebar", "Payroll"):
+		return
+
+	items = get_site_sidebar_layer("Payroll")
+	if any(item.get("link_to") == "Statutory Settings" for item in items):
+		return
+
+	anchor = next((i for i, item in enumerate(items) if item.get("link_to") == "Salary Structure"), None)
+	if anchor is None:
+		return
+
+	added = {
+		"added": 1, "type": "Link", "link_type": "DocType", "link_to": "Statutory Settings",
+		"label": "Statutory Settings", "child": 1,
+	}
+	items.insert(anchor + 1, added)
+	save_site_sidebar(module="Payroll", items=json.dumps(items))

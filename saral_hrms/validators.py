@@ -12,6 +12,7 @@ import frappe
 from frappe import _
 from frappe.utils import flt
 
+from saral_hrms import statutory
 from saral_hrms.install import COMPONENTS, COMPONENT_FIELD, EARN, DED, ER, FIELDS, FIELD_NAMES
 
 
@@ -93,11 +94,12 @@ def populate_from_fields(doc):
 	cache = {}
 	for table, source in SOURCE.items():
 		if source == "employer_contributions":
-			# a structure in use cannot be edited, so its employer rows are
-			# usually empty; the seven statutory heads come from the app
-			components = [component for component, _f in EMPLOYER_ROWS]
+			# employer heads are all calculated on the slip
+			components = []
 		else:
-			components = [src.salary_component for src in structure.get(source) or []]
+			# statutory heads are calculated on the slip, not typed here
+			components = [src.salary_component for src in structure.get(source) or []
+			              if src.salary_component not in statutory.DEDUCTIONS]
 
 		rows = []
 		for component in components:
@@ -186,17 +188,6 @@ def guard_salary_slip(doc, method=None):
 		)
 
 
-EMPLOYER_ROWS = [
-	("Employer PF", "custom_er_pf"),
-	("Employer EPS", "custom_er_eps"),
-	("Employer EDLI", "custom_er_edli"),
-	("Employer PF Admin", "custom_er_admin"),
-	("Employer ESIC", "custom_er_esi"),
-	("Employer Gratuity", "custom_er_gratuity"),
-	("Employer Bonus", "custom_er_bonus"),
-]
-
-
 def _uses_daily_rates(structure):
 	"""Worker formulas multiply by payment_days and do not divide by total working days."""
 	if not structure:
@@ -224,42 +215,6 @@ def _assignment_for(doc):
 		{"employee": doc.employee, "docstatus": 1, "from_date": ("<=", doc.start_date)},
 		"name", order_by="from_date desc",
 	)
-
-
-def build_employer_contributions(doc, method=None):
-	"""Carry the assignment's Employer Share onto the slip.
-
-	A Salary Structure cannot be cancelled once an assignment links to it, so the
-	employer rows cannot be added to a structure that is already in use. They are
-	read straight from the assignment instead.
-	"""
-	assignment = _assignment_for(doc)
-	if not assignment:
-		return
-
-	fields = [fieldname for _comp, fieldname in EMPLOYER_ROWS]
-	values = frappe.db.get_value("Salary Structure Assignment", assignment, fields,
-	                             as_dict=True) or {}
-
-	# worker assignments store daily rates; the slip pays daily rate × days
-	daily = _uses_daily_rates(doc.get("salary_structure"))
-	rows = []
-	for component, fieldname in EMPLOYER_ROWS:
-		amount = flt(values.get(fieldname))
-		if daily:
-			amount *= flt(doc.payment_days)
-		if not amount:
-			continue
-		rows.append({
-			"doctype": "Salary Detail",
-			"salary_component": component,
-			"amount": amount,
-			"abbr": frappe.db.get_value("Salary Component", component, "salary_component_abbr"),
-			"depends_on_payment_days": 0,
-		})
-
-	if rows:
-		doc.set("employer_contributions", rows)
 
 
 AADHAR_FORMAT = "#### #### ####"

@@ -1,0 +1,56 @@
+{
+ "creation": "2026-12-31 00:00:00",
+ "modified": "2026-12-31 00:00:00",
+ "modified_by": "Administrator",
+ "owner": "Administrator",
+ "module": "Saral HRMS",
+ "engine": "InnoDB",
+ "docstatus": 0,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "doctype": "DocType",
+ "name": "Statutory ESI Rate",
+ "istable": 1,
+ "editable_grid": 1,
+ "field_order": [
+  "effective_from",
+  "wage_threshold",
+  "employee_rate",
+  "employer_rate"
+ ],
+ "fields": [
+  {
+   "fieldname": "effective_from",
+   "label": "Effective From",
+   "fieldtype": "Date",
+   "reqd": 1,
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "wage_threshold",
+   "label": "Wage Threshold",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "columns": 3,
+   "reqd": 1
+  },
+  {
+   "fieldname": "employee_rate",
+   "label": "Employee %",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "columns": 2,
+   "reqd": 1
+  },
+  {
+   "fieldname": "employer_rate",
+   "label": "Employer %",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "columns": 2,
+   "reqd": 1
+  }
+ ],
+ "permissions": []
+}
