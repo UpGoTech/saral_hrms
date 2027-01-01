@@ -201,8 +201,19 @@ def create_employee_fields():
 # for Abbr / Depends on payment days / Do not include in total, so those stay on
 # the row as data (see grid_fields) and only three columns are listed.
 LAYOUT_FIELDS = [
-	{"fieldname": "custom_earnings_section", "label": "Earning and Deduction",
+	{"fieldname": "custom_statutory_section", "label": "Statutory",
 	 "fieldtype": "Section Break", "insert_after": "base"},
+	{"fieldname": "custom_pf_category", "label": "PF Category", "fieldtype": "Select",
+	 "options": "No PF\nLimited PF\nFull PF", "default": "No PF",
+	 "insert_after": "custom_statutory_section",
+	 "description": "Limited PF: 12% of Basic + DA up to the wage ceiling. Full PF: 12% of all Basic + DA."},
+	{"fieldname": "custom_statutory_column", "fieldtype": "Column Break",
+	 "insert_after": "custom_pf_category"},
+	{"fieldname": "custom_esi_applicable", "label": "ESI Applicable", "fieldtype": "Check",
+	 "insert_after": "custom_statutory_column",
+	 "description": "ESI is deducted while gross is within the ESI wage threshold."},
+	{"fieldname": "custom_earnings_section", "label": "Earning and Deduction",
+	 "fieldtype": "Section Break", "insert_after": "custom_esi_applicable"},
 	{"fieldname": "custom_earnings", "label": "Earnings", "fieldtype": "Table",
 	 "options": EARN, "insert_after": "custom_earnings_section"},
 	{"fieldname": "custom_earnings_total", "fieldtype": "HTML",
@@ -253,6 +264,53 @@ def apply_field_order():
 	frappe.clear_cache(doctype="Salary Structure Assignment")
 
 
+SEED_SINCE = "2000-01-01"
+
+
+def _slab(**row):
+	return {"effective_from": SEED_SINCE, "from_amount": 0, "to_amount": 0, **row}
+
+
+SEED_ROWS = {
+	"pf_rates": [
+		{"effective_from": "2014-09-01", "wage_ceiling": 15000, "employee_rate": 12,
+		 "eps_rate": 8.33, "edli_rate": 0.5, "admin_rate": 0.5},
+		{"effective_from": "2026-09-17", "wage_ceiling": 25000, "employee_rate": 12,
+		 "eps_rate": 8.33, "edli_rate": 0.5, "admin_rate": 0.5},
+	],
+	"esi_rates": [
+		{"effective_from": "2019-07-01", "wage_threshold": 21000,
+		 "employee_rate": 0.75, "employer_rate": 3.25},
+	],
+	"pt_slabs": [
+		_slab(gender="Male", to_amount=7500, monthly_amount=0, february_amount=0),
+		_slab(gender="Male", from_amount=7500, to_amount=10000, monthly_amount=175, february_amount=175),
+		_slab(gender="Male", from_amount=10000, monthly_amount=200, february_amount=300),
+		_slab(gender="Female", to_amount=25000, monthly_amount=0, february_amount=0),
+		_slab(gender="Female", from_amount=25000, monthly_amount=200, february_amount=300),
+	],
+	# check against the current Maharashtra notification; a new set replaces these
+	"lwf_slabs": [
+		_slab(month=month, **amounts)
+		for month in ("June", "December")
+		for amounts in (
+			{"to_amount": 3000, "employee_amount": 6, "employer_amount": 18},
+			{"from_amount": 3000, "employee_amount": 12, "employer_amount": 36},
+		)
+	],
+}
+
+
+def seed_statutory_settings():
+	"""Fill a table that is still empty, so rates a user has entered are never touched."""
+	settings = frappe.get_doc("Statutory Settings")
+	for table, rows in SEED_ROWS.items():
+		if not settings.get(table):
+			for row in rows:
+				settings.append(table, row)
+	settings.save(ignore_permissions=True)
+
+
 def after_install():
 	create_grid_doctypes()
 	sync_grid_columns()
@@ -260,6 +318,7 @@ def after_install():
 	apply_field_order()
 	create_employee_fields()
 	create_components()
+	seed_statutory_settings()
 	frappe.db.commit()
 	print("saral_hrms: grids, fields and components ready")
 

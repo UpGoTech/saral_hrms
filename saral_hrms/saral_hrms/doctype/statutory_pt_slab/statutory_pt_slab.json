@@ -1,0 +1,72 @@
+{
+ "creation": "2026-12-31 00:00:00",
+ "modified": "2026-12-31 00:00:00",
+ "modified_by": "Administrator",
+ "owner": "Administrator",
+ "module": "Saral HRMS",
+ "engine": "InnoDB",
+ "docstatus": 0,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "doctype": "DocType",
+ "name": "Statutory PT Slab",
+ "istable": 1,
+ "editable_grid": 1,
+ "field_order": [
+  "effective_from",
+  "gender",
+  "from_amount",
+  "to_amount",
+  "monthly_amount",
+  "february_amount"
+ ],
+ "fields": [
+  {
+   "fieldname": "effective_from",
+   "label": "Effective From",
+   "fieldtype": "Date",
+   "reqd": 1,
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "gender",
+   "label": "Gender",
+   "fieldtype": "Link",
+   "options": "Gender",
+   "in_list_view": 1,
+   "columns": 2,
+   "description": "Blank applies to all"
+  },
+  {
+   "fieldname": "from_amount",
+   "label": "Gross Above",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "to_amount",
+   "label": "Up To",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "columns": 2,
+   "description": "0 is no limit"
+  },
+  {
+   "fieldname": "monthly_amount",
+   "label": "Monthly",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "february_amount",
+   "label": "February",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "columns": 1
+  }
+ ],
+ "permissions": []
+}

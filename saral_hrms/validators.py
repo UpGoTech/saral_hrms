@@ -12,6 +12,7 @@ import frappe
 from frappe import _
 from frappe.utils import flt
 
+from saral_hrms import statutory
 from saral_hrms.install import COMPONENTS, COMPONENT_FIELD, EARN, DED, ER, FIELDS, FIELD_NAMES
 
 
@@ -94,10 +95,12 @@ def populate_from_fields(doc):
 	for table, source in SOURCE.items():
 		if source == "employer_contributions":
 			# a structure in use cannot be edited, so its employer rows are
-			# usually empty; the seven statutory heads come from the app
+			# usually empty; the heads typed on the assignment come from the app
 			components = [component for component, _f in EMPLOYER_ROWS]
 		else:
-			components = [src.salary_component for src in structure.get(source) or []]
+			# statutory heads are calculated on the slip, not typed here
+			components = [src.salary_component for src in structure.get(source) or []
+			              if src.salary_component not in statutory.DEDUCTIONS]
 
 		rows = []
 		for component in components:
@@ -186,12 +189,8 @@ def guard_salary_slip(doc, method=None):
 		)
 
 
+# the statutory employer heads are calculated on the slip (salary_slip.py)
 EMPLOYER_ROWS = [
-	("Employer PF", "custom_er_pf"),
-	("Employer EPS", "custom_er_eps"),
-	("Employer EDLI", "custom_er_edli"),
-	("Employer PF Admin", "custom_er_admin"),
-	("Employer ESIC", "custom_er_esi"),
 	("Employer Gratuity", "custom_er_gratuity"),
 	("Employer Bonus", "custom_er_bonus"),
 ]
@@ -231,7 +230,8 @@ def build_employer_contributions(doc, method=None):
 
 	A Salary Structure cannot be cancelled once an assignment links to it, so the
 	employer rows cannot be added to a structure that is already in use. They are
-	read straight from the assignment instead.
+	read straight from the assignment instead. The statutory heads already on the
+	slip are kept.
 	"""
 	assignment = _assignment_for(doc)
 	if not assignment:
@@ -259,7 +259,9 @@ def build_employer_contributions(doc, method=None):
 		})
 
 	if rows:
-		doc.set("employer_contributions", rows)
+		kept = [row for row in doc.get("employer_contributions")
+		        if row.salary_component in statutory.EMPLOYER]
+		doc.set("employer_contributions", kept + rows)
 
 
 AADHAR_FORMAT = "#### #### ####"
