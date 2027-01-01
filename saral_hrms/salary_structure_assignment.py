@@ -32,3 +32,30 @@ class StatutoryAssignment:
 		)
 		for head in statutory.EMPLOYER:
 			self.upsert_employer_contribution(rows_by_type, data, head, amounts.get(head, 0))
+		for head in statutory.DEDUCTIONS:
+			self._upsert_deduction(rows_by_type["deductions"], data, head, amounts.get(head, 0))
+
+	def _upsert_deduction(self, rows, data, head, amount):
+		"""Set a statutory deduction row, or add it when the structure has none."""
+		row = next((r for r in rows if r.salary_component == head), None)
+		if row is None:
+			if not flt(amount):
+				return
+			# borrow the flags of a sibling row: every row carries the same set of keys
+			component = frappe.db.get_value(
+				"Salary Component", head, ["salary_component_abbr", "depends_on_payment_days"],
+				as_dict=True,
+			)
+			row = frappe._dict(
+				salary_component=head, abbr=component.salary_component_abbr,
+				depends_on_payment_days=component.depends_on_payment_days,
+				condition=None, condition_met=True, formula=None, amount_based_on_formula=0,
+				statistical_component=0, do_not_include_in_total=0,
+				precision=frappe.get_precision("Salary Detail", "amount"),
+			)
+			rows.append(row)
+		row.formula = None
+		row.amount_based_on_formula = 0
+		row.default_amount = row.amount = flt(amount, row.precision)
+		if row.abbr:
+			data[row.abbr] = row.default_amount

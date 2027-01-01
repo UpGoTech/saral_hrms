@@ -27,7 +27,8 @@ class StatutorySalarySlip:
 		self.set(table, [row for row in self.get(table) if row.salary_component not in heads])
 		for head in heads:
 			if amounts.get(head):
-				component = frappe.get_cached_doc("Salary Component", head)
+				component = frappe.get_cached_doc("Salary Component", head).as_dict()
+				component["abbr"] = component.salary_component_abbr
 				self.update_component_row(component, amounts[head], table)
 
 	def _statutory_amounts(self):

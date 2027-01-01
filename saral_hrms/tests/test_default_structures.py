@@ -192,6 +192,16 @@ class TestDefaultStructures(IntegrationTestCase):
 		self.assertEqual(heads["Employer Gratuity"], round(20000 / 312 * 15))
 		self.assertGreater(heads["Employer PF"], 0)
 
+		deductions = {
+			row.salary_component: row.default_amount
+			for row in frappe.get_doc("Salary Structure Assignment", {"employee": employee})
+			.get_evaluated_components()
+			.deductions
+		}
+		self.assertEqual(deductions["Employee State Insurance"], 150)
+		self.assertEqual(deductions["Provident Fund"], round(15000 * 0.12 + 5000 * 0.12))
+		self.assertEqual(deductions["Professional Tax"], 200)
+
 
 def _drop_payroll_docs(company):
 	employees = frappe.get_all(
