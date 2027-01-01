@@ -98,3 +98,8 @@ Typing them has no effect. Income Tax, Gratuity and Bonus stay as they are.
 ## Progress
 
 - Spec written.
+- Settings DocTypes, seed rows, PF Category and ESI Applicable fields, Labour Welfare Fund components.
+- Rules in `statutory.py`, applied by a Salary Slip extension.
+- Default structures carry the statutory rows with formula `0`.
+- Tests: rule tests in `test_statutory.py`, slip tests in `test_default_structures.py`.
+- The two create/rename structure tests fail on a site whose structures already have assignments (tmpHRMS). They do not touch this change.

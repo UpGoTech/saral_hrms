@@ -49,6 +49,10 @@ detects this and refuses to save the assignment.
   Allowance, Washing Allowance, Leading Head Allowance, CNC Allowance, Seniority
   Allowance, Setter Allowance. Plus the employee deductions (PF, ESI, Professional
   Tax, Income Tax) and the employer share heads.
+- PF, ESI, Professional Tax (Maharashtra) and Labour Welfare Fund (Maharashtra)
+  are calculated on each slip from `Statutory Settings`. Add a row with a new
+  `Effective From` date to change a rate. The PF category and the ESI checkbox
+  are on the assignment. See `spec/statutory-deductions.md`.
 - Validation on the assignment: shadow-field clash, component total vs `base`.
 - Guard on the slip: if a structure is driven by these fields but the assignment
   is empty, the slip fails loudly instead of paying zero.
