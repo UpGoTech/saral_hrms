@@ -48,6 +48,7 @@ doctype_list_js = {
 }
 
 after_install = "saral_hrms.install.after_install"
+after_migrate = "saral_hrms.install.add_settings_to_payroll_sidebar"
 before_uninstall = "saral_hrms.install.before_uninstall"
 
 fixtures = []

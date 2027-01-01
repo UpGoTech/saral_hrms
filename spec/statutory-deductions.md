@@ -95,6 +95,12 @@ Typing them has no effect. Income Tax, Gratuity and Bonus stay as they are.
 - Custom fields `custom_pf_category` and `custom_esi_applicable` on the assignment.
 - A patch adds the fields, the components and the seed rows.
 
+### Menu
+
+`Statutory Settings` is in the Payroll sidebar (Desk > Payroll), under Setup, below
+Salary Structure. It is a site-wide sidebar layer, added by a patch and again after
+every migrate.
+
 ## Limits
 
 - ESI "contribution period" rule is not modelled. An employee who crosses the
@@ -106,6 +112,8 @@ Typing them has no effect. Income Tax, Gratuity and Bonus stay as they are.
 - Existing assignments get `No PF`. Set the category on each one.
 
 ## Progress
+
+- Statutory Settings added to the Payroll sidebar.
 
 - Structures come only from the button. Bonus and Gratuity are calculated from settings.
 

@@ -337,6 +337,7 @@ def after_install():
 	create_employee_fields()
 	create_components()
 	seed_statutory_settings()
+	add_settings_to_payroll_sidebar()
 	frappe.db.commit()
 	print("saral_hrms: grids, fields and components ready")
 
@@ -410,3 +411,36 @@ def before_uninstall():
 		title="Saral HRMS",
 		indicator="orange",
 	)
+
+
+# ---------------------------------------------------------------- Payroll sidebar
+
+def add_settings_to_payroll_sidebar():
+	"""Put Statutory Settings in the Payroll sidebar, in Setup below Salary Structure.
+
+	The Payroll sidebar belongs to HRMS, so this is a site-wide customization layer
+	rather than an edit of HRMS's file. Idempotent, and run after every migrate in
+	case the layer was reset.
+	"""
+	from frappe.desk.doctype.custom_sidebar.custom_sidebar import (
+		get_site_sidebar_layer,
+		save_site_sidebar,
+	)
+
+	if not frappe.db.exists("Sidebar", "Payroll"):
+		return
+
+	items = get_site_sidebar_layer("Payroll")
+	if any(item.get("link_to") == "Statutory Settings" for item in items):
+		return
+
+	anchor = next((i for i, item in enumerate(items) if item.get("link_to") == "Salary Structure"), None)
+	if anchor is None:
+		return
+
+	added = {
+		"added": 1, "type": "Link", "link_type": "DocType", "link_to": "Statutory Settings",
+		"label": "Statutory Settings", "child": 1,
+	}
+	items.insert(anchor + 1, added)
+	save_site_sidebar(module="Payroll", items=json.dumps(items))
