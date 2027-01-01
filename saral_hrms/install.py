@@ -320,6 +320,12 @@ SEED_ROWS = {
 def seed_statutory_settings():
 	"""Add the seed rows whose effective date a table does not have yet, so rates a
 	user has entered or edited are never touched."""
+	# A fresh site has no Gender records until the setup wizard runs, and the
+	# professional tax slabs link to them.
+	for gender in ("Male", "Female"):
+		if not frappe.db.exists("Gender", gender):
+			frappe.get_doc({"doctype": "Gender", "gender": gender}).insert(ignore_permissions=True)
+
 	settings = frappe.get_doc("Statutory Settings")
 	for table, rows in SEED_ROWS.items():
 		have = {str(row.effective_from) for row in settings.get(table)}
