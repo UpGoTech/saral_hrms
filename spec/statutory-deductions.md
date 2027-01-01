@@ -62,11 +62,13 @@ Seed data:
 - PF ceiling 15,000 from 01-Sep-2014, and 25,000 from 17-Sep-2026.
 - ESI 0.75% / 3.25%, threshold 21,000.
 - Maharashtra PT slabs.
-- Maharashtra LWF slabs, June and December. The amounts are the long-standing
-  ones (up to 3,000: 6 and 18; above: 12 and 36). Check them against the
-  current notification and add a new set if they differ.
+- Maharashtra LWF, June and December. From 18-Mar-2024 (Act 25 of 2024) it is
+  flat: employee 25, employer 75, whatever the wage. The earlier slabs
+  (up to 3,000: 6 and 18; above: 12 and 36) stay for older slips.
 
 ### Structure and assignment
+
+A new company gets both default structures when it is created.
 
 The default structures keep the statutory rows, so they show in the structure.
 The formula is `0`: the amount is set when the slip is calculated. Salary
@@ -96,6 +98,8 @@ Typing them has no effect. Income Tax, Gratuity and Bonus stay as they are.
 - Existing assignments get `No PF`. Set the category on each one.
 
 ## Progress
+
+- LWF set to the flat 25 / 75 rates. Structures are created with a new company.
 
 - Spec written.
 - Settings DocTypes, seed rows, PF Category and ESI Applicable fields, Labour Welfare Fund components.

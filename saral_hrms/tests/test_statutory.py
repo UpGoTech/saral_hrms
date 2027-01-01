@@ -60,8 +60,29 @@ class TestStatutory(IntegrationTestCase):
 		self.assertNotIn(statutory.PT, _calc(gross=20000, gender="Female"))
 		self.assertEqual(_calc(gross=30000, gender="Female")[statutory.PT], 200)
 
-	def test_lwf_only_in_june_and_december(self):
-		june = _calc("2026-06-30", gross=40000)
-		self.assertEqual((june[statutory.LWF], june[statutory.ER_LWF]), (12, 36))
+	def test_lwf_is_flat_25_and_75_in_june_and_december_only(self):
+		for gross in (2500, 40000):
+			june = _calc("2026-06-30", gross=gross)
+			self.assertEqual((june[statutory.LWF], june[statutory.ER_LWF]), (25, 75))
 		self.assertNotIn(statutory.LWF, _calc("2026-07-31", gross=40000))
 		self.assertIn(statutory.LWF, _calc("2026-12-31", gross=40000))
+
+	def test_lwf_before_the_2024_act_uses_the_old_slab(self):
+		self.assertEqual(_calc("2023-06-30", gross=40000)[statutory.LWF], 12)
+
+
+class TestNewCompany(IntegrationTestCase):
+	def test_new_company_gets_both_structures(self):
+		company = frappe.get_doc({
+			"doctype": "Company",
+			"company_name": "Saral Statutory Test Co",
+			"abbr": "SSTC",
+			"default_currency": "INR",
+			"country": "India",
+		}).insert()
+
+		for base in ("Staff - Monthly", "Workers - Daily"):
+			structure = frappe.get_doc("Salary Structure", f"{base} - SSTC")
+			self.assertEqual(structure.company, company.name)
+			self.assertEqual(structure.docstatus, 1)
+			self.assertEqual(structure.deductions[0].salary_component, statutory.PF)

@@ -289,24 +289,33 @@ SEED_ROWS = {
 		_slab(gender="Female", to_amount=25000, monthly_amount=0, february_amount=0),
 		_slab(gender="Female", from_amount=25000, monthly_amount=200, february_amount=300),
 	],
-	# check against the current Maharashtra notification; a new set replaces these
+	# Maharashtra Act 25 of 2024: flat half-yearly amount, whatever the wage. The
+	# 2000 set is what applied before and keeps older slips right.
 	"lwf_slabs": [
-		_slab(month=month, **amounts)
-		for month in ("June", "December")
-		for amounts in (
-			{"to_amount": 3000, "employee_amount": 6, "employer_amount": 18},
-			{"from_amount": 3000, "employee_amount": 12, "employer_amount": 36},
-		)
+		*[
+			_slab(month=month, **amounts)
+			for month in ("June", "December")
+			for amounts in (
+				{"to_amount": 3000, "employee_amount": 6, "employer_amount": 18},
+				{"from_amount": 3000, "employee_amount": 12, "employer_amount": 36},
+			)
+		],
+		*[
+			_slab(effective_from="2024-03-18", month=month, employee_amount=25, employer_amount=75)
+			for month in ("June", "December")
+		],
 	],
 }
 
 
 def seed_statutory_settings():
-	"""Fill a table that is still empty, so rates a user has entered are never touched."""
+	"""Add the seed rows whose effective date a table does not have yet, so rates a
+	user has entered or edited are never touched."""
 	settings = frappe.get_doc("Statutory Settings")
 	for table, rows in SEED_ROWS.items():
-		if not settings.get(table):
-			for row in rows:
+		have = {str(row.effective_from) for row in settings.get(table)}
+		for row in rows:
+			if row["effective_from"] not in have:
 				settings.append(table, row)
 	settings.save(ignore_permissions=True)
 
@@ -339,12 +348,16 @@ def make_components_for_company(doc=None, method=None):
 		for d in COMPONENT_DEFS
 		if not frappe.db.exists("Salary Component", d["salary_component"])
 	]
-	if not missing:
-		return
+	if missing:
+		create_fields()
+		apply_field_order()
+		create_components()
 
-	create_fields()
-	apply_field_order()
-	create_components()
+	# a new company gets its Staff and Workers structures; later saves leave them alone
+	if method == "after_insert":
+		from saral_hrms.api import create_structures_for_company
+
+		create_structures_for_company(doc.name)
 
 
 def create_fields():
