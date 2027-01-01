@@ -1,0 +1,47 @@
+{
+ "creation": "2026-12-31 00:00:00",
+ "modified": "2026-12-31 00:00:00",
+ "modified_by": "Administrator",
+ "owner": "Administrator",
+ "module": "Saral HRMS",
+ "engine": "InnoDB",
+ "docstatus": 0,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "doctype": "DocType",
+ "name": "Statutory Bonus Rate",
+ "istable": 1,
+ "editable_grid": 1,
+ "field_order": [
+  "effective_from",
+  "staff_amount",
+  "worker_rate"
+ ],
+ "fields": [
+  {
+   "fieldname": "effective_from",
+   "label": "Effective From",
+   "fieldtype": "Date",
+   "reqd": 1,
+   "in_list_view": 1,
+   "columns": 3
+  },
+  {
+   "fieldname": "staff_amount",
+   "label": "Staff Monthly Amount",
+   "fieldtype": "Currency",
+   "reqd": 1,
+   "in_list_view": 1,
+   "columns": 4
+  },
+  {
+   "fieldname": "worker_rate",
+   "label": "Worker % of Basic + DA",
+   "fieldtype": "Float",
+   "reqd": 1,
+   "in_list_view": 1,
+   "columns": 3
+  }
+ ],
+ "permissions": []
+}

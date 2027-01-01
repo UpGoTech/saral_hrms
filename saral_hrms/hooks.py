@@ -20,7 +20,6 @@ doc_events = {
 	},
 	"Salary Slip": {
 		"validate": "saral_hrms.validators.guard_salary_slip",
-		"before_save": "saral_hrms.validators.build_employer_contributions",
 	},
 	"Employee": {
 		"validate": "saral_hrms.validators.validate_employee",

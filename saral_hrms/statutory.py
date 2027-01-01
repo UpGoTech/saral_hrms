@@ -25,9 +25,11 @@ ER_EDLI = "Employer EDLI"
 ER_ADMIN = "Employer PF Admin"
 ER_ESI = "Employer ESIC"
 ER_LWF = "Employer Labour Welfare Fund"
+ER_BONUS = "Employer Bonus"
+ER_GRATUITY = "Employer Gratuity"
 
 DEDUCTIONS = (PF, ESI, PT, LWF)
-EMPLOYER = (ER_PF, ER_EPS, ER_EDLI, ER_ADMIN, ER_ESI, ER_LWF)
+EMPLOYER = (ER_PF, ER_EPS, ER_EDLI, ER_ADMIN, ER_ESI, ER_LWF, ER_BONUS, ER_GRATUITY)
 
 NO_PF, LIMITED_PF, FULL_PF = "No PF", "Limited PF", "Full PF"
 
@@ -110,9 +112,32 @@ def _lwf(settings, on, gross):
 	return {LWF: flt(slab.employee_amount), ER_LWF: flt(slab.employer_amount)}
 
 
-def calculate(settings, on, *, basic_da, gross, gender, pf_category, esi_applicable):
+def _bonus(settings, on, basic_da, is_worker):
+	rate = _required(settings.bonus_rates, on, _("bonus rate"))
+	if is_worker:
+		return {ER_BONUS: rounded(basic_da * flt(rate.worker_rate) / 100)}
+	return {ER_BONUS: flt(rate.staff_amount)}
+
+
+def _gratuity(settings, on, basic_da):
+	rate = _required(settings.gratuity_rates, on, _("gratuity rate"))
+	return {ER_GRATUITY: rounded(basic_da / flt(rate.divisor) * flt(rate.days))}
+
+
+def bonus_applies(choice, is_worker):
+	"""A blank choice follows the structure: workers get bonus, staff do not."""
+	return choice == "Yes" or (not choice and is_worker)
+
+
+def calculate(
+	settings, on, *, basic_da, gross, gender, pf_category, esi_applicable,
+	bonus_choice="", is_worker=False,
+):
 	"""Amount of each statutory head for a slip ending on `on`. Zero heads are left out."""
 	amounts = {}
+	amounts.update(_gratuity(settings, on, flt(basic_da)))
+	if bonus_applies(bonus_choice, is_worker):
+		amounts.update(_bonus(settings, on, flt(basic_da), is_worker))
 	if pf_category in (LIMITED_PF, FULL_PF):
 		amounts.update(_pf(settings, on, flt(basic_da), pf_category))
 	if esi_applicable:

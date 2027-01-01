@@ -144,9 +144,10 @@ class TestDefaultStructures(IntegrationTestCase):
 		self.assertEqual(slip.earnings[0].amount, basic)
 		pf = next(row.amount for row in slip.deductions if row.salary_component == "Provident Fund")
 		self.assertEqual(pf, round(basic * 0.12))
-		self.assertTrue(
-			any(row.salary_component == "Employer PF" for row in slip.employer_contributions)
-		)
+		employer = {row.salary_component: row.amount for row in slip.employer_contributions}
+		self.assertIn("Employer PF", employer)
+		self.assertEqual(employer["Employer Bonus"], round(basic * 0.2))
+		self.assertEqual(employer["Employer Gratuity"], round(basic / 312 * 15))
 
 	def test_staff_esi_follows_earned_gross_when_days_are_unpaid(self):
 		create_default_structures(self.company)

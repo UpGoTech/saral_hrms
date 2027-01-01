@@ -155,13 +155,6 @@ def _ensure_structure(company, base, kind):
 	}
 
 
-def create_structures_for_company(company):
-	return [
-		_ensure_structure(company, STAFF_NAME, "staff"),
-		_ensure_structure(company, WORKER_NAME, "worker"),
-	]
-
-
 @frappe.whitelist(methods=["POST"])
 def create_default_structures(
 	company: str,

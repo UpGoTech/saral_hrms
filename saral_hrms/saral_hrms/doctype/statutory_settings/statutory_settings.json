@@ -19,7 +19,11 @@
   "pt_slabs_tab",
   "pt_slabs",
   "lwf_slabs_tab",
-  "lwf_slabs"
+  "lwf_slabs",
+  "bonus_rates_tab",
+  "bonus_rates",
+  "gratuity_rates_tab",
+  "gratuity_rates"
  ],
  "fields": [
   {
@@ -65,6 +69,28 @@
    "label": "LWF Slabs (Maharashtra)",
    "fieldtype": "Table",
    "options": "Statutory LWF Slab"
+  },
+  {
+   "fieldname": "bonus_rates_tab",
+   "label": "Bonus",
+   "fieldtype": "Tab Break"
+  },
+  {
+   "fieldname": "bonus_rates",
+   "label": "Bonus",
+   "fieldtype": "Table",
+   "options": "Statutory Bonus Rate"
+  },
+  {
+   "fieldname": "gratuity_rates_tab",
+   "label": "Gratuity",
+   "fieldtype": "Tab Break"
+  },
+  {
+   "fieldname": "gratuity_rates",
+   "label": "Gratuity",
+   "fieldtype": "Table",
+   "options": "Statutory Gratuity Rate"
   }
  ],
  "permissions": [

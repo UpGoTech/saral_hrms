@@ -23,6 +23,12 @@ Each salary slip calculates these heads from a settings page:
 | Professional Tax | Employee | Maharashtra slab by gender and gross. February has its own amount |
 | Labour Welfare Fund | Employee | Maharashtra slab by gross, in the months set on the slab (June, December) |
 | Employer Labour Welfare Fund | Employer | Same slab, employer amount |
+| Employer Bonus | Employer | Staff: fixed monthly amount (3,900) when Bonus Applicable is Yes. Worker: 20% of Basic + DA, Yes unless set to No |
+| Employer Gratuity | Employer | Basic + DA / 312 x 15, every slip |
+
+Bonus and Gratuity are employer costs for CTC. They do not change net pay.
+`Bonus Applicable` on the assignment is Yes, No or blank. Blank means Yes for a
+worker (daily-rate) structure and No for a staff structure.
 
 ### PF category
 
@@ -53,6 +59,8 @@ Old slips keep the old rates.
 - **PF Rates**: wage ceiling, employee, EPS, EDLI and admin rates.
 - **ESI Rates**: wage threshold, employee and employer rates.
 - **PT Slabs**: gender (blank is both), from, to (0 is no limit), monthly and February amount.
+- **Bonus Rates**: staff monthly amount, worker % of Basic + DA.
+- **Gratuity Rates**: divisor (312) and days (15).
 - **LWF Slabs**: month, from, to (0 is no limit), employee and employer amount.
 
 For a slab table, all rows with the same effective date form one slab set.
@@ -68,7 +76,7 @@ Seed data:
 
 ### Structure and assignment
 
-A new company gets both default structures when it is created.
+Structures are created only by `Create Default Structures`, not by company creation.
 
 The default structures keep the statutory rows, so they show in the structure.
 The formula is `0`: the amount is set when the slip is calculated. Salary
@@ -98,6 +106,8 @@ Typing them has no effect. Income Tax, Gratuity and Bonus stay as they are.
 - Existing assignments get `No PF`. Set the category on each one.
 
 ## Progress
+
+- Structures come only from the button. Bonus and Gratuity are calculated from settings.
 
 - LWF set to the flat 25 / 75 rates. Structures are created with a new company.
 

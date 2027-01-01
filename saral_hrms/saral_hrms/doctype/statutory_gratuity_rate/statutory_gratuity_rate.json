@@ -1,0 +1,47 @@
+{
+ "creation": "2026-12-31 00:00:00",
+ "modified": "2026-12-31 00:00:00",
+ "modified_by": "Administrator",
+ "owner": "Administrator",
+ "module": "Saral HRMS",
+ "engine": "InnoDB",
+ "docstatus": 0,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "doctype": "DocType",
+ "name": "Statutory Gratuity Rate",
+ "istable": 1,
+ "editable_grid": 1,
+ "field_order": [
+  "effective_from",
+  "divisor",
+  "days"
+ ],
+ "fields": [
+  {
+   "fieldname": "effective_from",
+   "label": "Effective From",
+   "fieldtype": "Date",
+   "reqd": 1,
+   "in_list_view": 1,
+   "columns": 3
+  },
+  {
+   "fieldname": "divisor",
+   "label": "Divide Basic + DA by",
+   "fieldtype": "Float",
+   "reqd": 1,
+   "in_list_view": 1,
+   "columns": 4
+  },
+  {
+   "fieldname": "days",
+   "label": "Multiply by days",
+   "fieldtype": "Float",
+   "reqd": 1,
+   "in_list_view": 1,
+   "columns": 3
+  }
+ ],
+ "permissions": []
+}

@@ -10,3 +10,4 @@ saral_hrms.patches.v0_7_trim_salary_components
 saral_hrms.patches.v0_8_daily_rate_proration
 saral_hrms.patches.v0_9_statutory_deductions
 saral_hrms.patches.v0_10_lwf_2024_rates
+saral_hrms.patches.v0_11_bonus_gratuity_settings

@@ -9,6 +9,7 @@ import frappe
 from frappe.utils import flt
 
 from saral_hrms import statutory
+from saral_hrms.validators import _uses_daily_rates
 
 
 class StatutorySalarySlip:
@@ -44,4 +45,6 @@ class StatutorySalarySlip:
 			gender=frappe.db.get_value("Employee", self.employee, "gender"),
 			pf_category=assignment.get("custom_pf_category"),
 			esi_applicable=assignment.get("custom_esi_applicable"),
+			bonus_choice=assignment.get("custom_bonus_applicable"),
+			is_worker=_uses_daily_rates(self.salary_structure),
 		)

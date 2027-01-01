@@ -212,8 +212,11 @@ LAYOUT_FIELDS = [
 	{"fieldname": "custom_esi_applicable", "label": "ESI Applicable", "fieldtype": "Check",
 	 "insert_after": "custom_statutory_column",
 	 "description": "ESI is deducted while gross is within the ESI wage threshold."},
+	{"fieldname": "custom_bonus_applicable", "label": "Bonus Applicable", "fieldtype": "Select",
+	 "options": "\nYes\nNo", "insert_after": "custom_esi_applicable",
+	 "description": "Blank: Yes for a daily-rate worker structure, No for a monthly staff structure."},
 	{"fieldname": "custom_earnings_section", "label": "Earning and Deduction",
-	 "fieldtype": "Section Break", "insert_after": "custom_esi_applicable"},
+	 "fieldtype": "Section Break", "insert_after": "custom_bonus_applicable"},
 	{"fieldname": "custom_earnings", "label": "Earnings", "fieldtype": "Table",
 	 "options": EARN, "insert_after": "custom_earnings_section"},
 	{"fieldname": "custom_earnings_total", "fieldtype": "HTML",
@@ -291,6 +294,12 @@ SEED_ROWS = {
 	],
 	# Maharashtra Act 25 of 2024: flat half-yearly amount, whatever the wage. The
 	# 2000 set is what applied before and keeps older slips right.
+	"bonus_rates": [
+		{"effective_from": SEED_SINCE, "staff_amount": 3900, "worker_rate": 20},
+	],
+	"gratuity_rates": [
+		{"effective_from": SEED_SINCE, "divisor": 312, "days": 15},
+	],
 	"lwf_slabs": [
 		*[
 			_slab(month=month, **amounts)
@@ -348,17 +357,12 @@ def make_components_for_company(doc=None, method=None):
 		for d in COMPONENT_DEFS
 		if not frappe.db.exists("Salary Component", d["salary_component"])
 	]
-	if missing:
-		create_fields()
-		apply_field_order()
-		create_components()
+	if not missing:
+		return
 
-	# a new company gets its Staff and Workers structures; later saves leave them alone
-	if method == "after_insert":
-		from saral_hrms.api import create_structures_for_company
-
-		create_structures_for_company(doc.name)
-
+	create_fields()
+	apply_field_order()
+	create_components()
 
 def create_fields():
 	create_custom_fields(field_defs(), ignore_validate=True)
