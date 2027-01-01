@@ -112,9 +112,6 @@ def populate_from_fields(doc):
 	recalc_percent(doc)
 
 
-WORKER_DAYS_PER_MONTH = 26
-
-
 def set_employer_estimate(doc):
 	"""Fill the Employer Share grid with a monthly estimate, so the assignment shows the
 	employer cost. The slip calculates the real amounts; a worker's daily rate is
@@ -221,6 +218,11 @@ def guard_salary_slip(doc, method=None):
 			                              frappe.bold(assignment)),
 			title=_("Pay components missing"),
 		)
+
+
+# A worker's daily rate has no month length. CTC, previews and the employer share
+# estimate all assume this many paid days.
+WORKER_DAYS_PER_MONTH = 26
 
 
 def _uses_daily_rates(structure):

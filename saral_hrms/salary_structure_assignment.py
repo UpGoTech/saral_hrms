@@ -9,10 +9,16 @@ import frappe
 from frappe.utils import flt
 
 from saral_hrms import statutory
-from saral_hrms.validators import _uses_daily_rates
+from saral_hrms.validators import WORKER_DAYS_PER_MONTH, _uses_daily_rates
 
 
 class StatutoryAssignment:
+	def _get_component_eval_context(self):
+		data = super()._get_component_eval_context()
+		if _uses_daily_rates(self.salary_structure):
+			data.payment_days = WORKER_DAYS_PER_MONTH
+		return data
+
 	def apply_regional_ctc_components(self, rows_by_type, data):
 		earnings = {
 			row.salary_component: flt(row.default_amount)
